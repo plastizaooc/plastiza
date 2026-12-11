@@ -118,5 +118,17 @@ export function leadText(d, id) {
   if (src.lang && src.lang !== 'uk') L.push(`🌐 Мова сайту: ${esc(String(src.lang).toUpperCase())}`);
   const when = new Date().toLocaleString('uk-UA', { timeZone: 'Europe/Kyiv', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
   L.push(`🕒 ${when}`);
+  const j = d.journey;
+  if (j && Array.isArray(j.p) && j.p.length) {
+    const nm = (x) => esc(x[1] || x[0]);
+    L.push('');
+    if (j.s) L.push(`🧭 Джерело: <b>${esc(j.s)}</b>`);
+    L.push(`🚪 Вхід: ${nm(j.p[0])}`);
+    if (j.p.length > 1) {
+      const pp = j.p.length > 8 ? [...j.p.slice(0, 3), null, ...j.p.slice(-4)] : j.p;
+      L.push(`👣 Шлях (${j.p.length} стор.): ${pp.map((x) => (x ? nm(x) : '…')).join(' → ')}`);
+    }
+    if (j.m) L.push(`⏱ На сайті: ${j.m < 60 ? `${j.m} хв` : `${Math.floor(j.m / 60)} год ${j.m % 60} хв`}`);
+  }
   return L.join('\n').slice(0, 4000);
 }

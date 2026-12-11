@@ -2270,4 +2270,15 @@ ${empty?`<p class="muted" style="font-size:13px;margin-top:10px">Поки що �
  h=h.slice(0,i+12)+vVisits9()+h.slice(i+12);return h.replace(/(<div class="top"><div><h1>Аналітика<\/h1><p>)[^<]*/,'$1Відвідування сайту й заявки: скільки людей заходить, що дивляться, звідки приходять і скільки з них пишуть.')}})();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-visd9]');if(!b)return;VIS9.days=+b.dataset.visd9;VIS9.data=null;visLoad9();render()});
 </script>
+<script>
+/* шлях клієнта сайтом у картці заявки: джерело, сторінка входу, переходи, час на сайті */
+(function(){
+ const _ml=mapLead;mapLead=function(r){const o=_ml(r);try{const j=(r.source||{}).j;if(j&&Array.isArray(j.p)&&j.p.length)o.src.j=j}catch(_){}return o};
+ function jBox(j){const nm=x=>esc(x[1]||x[0]);const t=j.m?(j.m<60?j.m+' хв':Math.floor(j.m/60)+' год '+(j.m%60)+' хв'):'';
+  return `<div class="srcbox jbox9" style="background:var(--c2,#F2F2F7)"><span class="lab">Шлях клієнта</span>
+  <dl class="kv" style="margin:4px 0 0">${j.s?`<dt>Джерело</dt><dd><b>${esc(j.s)}</b></dd>`:''}<dt>Вхід</dt><dd>${nm(j.p[0])} <small class="muted mono">${esc(j.p[0][0])}</small></dd>${t?`<dt>На сайті</dt><dd>${t}</dd>`:''}</dl>
+  ${j.p.length>1?`<ol style="margin:6px 0 0;padding-left:20px;display:grid;gap:3px;font-size:13px">${j.p.map(x=>`<li>${nm(x)} <small class="muted mono">${esc(x[0])}</small></li>`).join('')}</ol>`:''}</div>`}
+ const _ol=openLead;openLead=function(id){const r=_ol.apply(this,arguments);try{const l=L.find(x=>x.id===id),j=l&&l.src&&l.src.j,dr=$('#dr');if(j&&dr&&!dr.querySelector('.jbox9')){const sb=dr.querySelector('.srcbox');if(sb)sb.insertAdjacentHTML('afterend',jBox(j));else{const b=dr.querySelector('.dr-b');if(b)b.insertAdjacentHTML('afterbegin',jBox(j))}}}catch(e){console.warn(e)}return r};
+})();
+</script>
 </body></html>

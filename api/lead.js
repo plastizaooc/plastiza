@@ -7,6 +7,15 @@ import { hasBlob, blobPut, safeName } from './_blob.js';
 const MAX_FILES = 5;
 const MAX_TOTAL = 4 * 1024 * 1024; // Vercel request body limit is ~4.5 MB
 
+// шлях клієнта сайтом (збирає скрипт у <head>, sessionStorage вкладки): {s: джерело, p: [[path, назва]…], m: хвилин на сайті}
+function cleanJourney(j) {
+  if (!j || typeof j !== 'object' || !Array.isArray(j.p)) return null;
+  const str = (x, n) => String(x == null ? '' : x).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n);
+  const p = j.p.filter((x) => Array.isArray(x) && typeof x[0] === 'string' && x[0].startsWith('/')).slice(-20).map((x) => [str(x[0], 200), str(x[1], 80)]);
+  if (!p.length) return null;
+  return { s: str(j.s, 60), p, m: Math.max(0, Math.min(100000, parseInt(j.m, 10) || 0)) };
+}
+
 export function OPTIONS(req) {
   return new Response(null, { status: 204, headers: cors(req) });
 }
@@ -36,6 +45,7 @@ export async function POST(req) {
   const tgReady = TOKEN() && CHATS().length;
   if (!tgReady && !hasDb()) return json(req, { ok: false, error: 'not_configured' }, 503);
 
+  data.journey = cleanJourney(data.journey);
   let id = leadId();
   let dbId = null;
   if (hasDb()) {
@@ -46,7 +56,7 @@ export async function POST(req) {
         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`, [id, String(data.type || ''), String(data.name || '').slice(0, 200), String(data.phone || '').slice(0, 40), String(data.email || '').slice(0, 120),
         String(data.contact || ''), String(data.messenger || ''), String(data.message || '').slice(0, 4000), String(data.comment || '').slice(0, 1000),
         Array.isArray(data.items) ? data.items.slice(0, 100) : [], (data.files || []).map(String).slice(0, 10),
-        { page: s.page, id: s.id, title: s.title, url: s.url, form: s.form, lang: s.lang }]);
+        { page: s.page, id: s.id, title: s.title, url: s.url, form: s.form, lang: s.lang, j: data.journey || undefined }]);
       dbId = r[0].id; id = String(dbId);
     } catch (e) { console.error('DB insert failed', e); }
   }
