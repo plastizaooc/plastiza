@@ -2,7 +2,7 @@
 // дані з адмінки (window.PZ_DATA) і базовий HTML для пошукових систем ще до запуску JS.
 // Також: /sitemap.xml (?sitemap=1), JSON для превʼю (?json=1), редіректи з адмінки.
 import { SHELL } from './_shell.js';
-import { rtParse, rtIndex, rtPath, rtMeta, rtAll, rtKey, rtPageNames } from './_routes.js';
+import { rtParse, rtIndex, rtPath, rtMeta, rtAll, rtKey, rtPageNames, rtFromKey } from './_routes.js';
 import { SITE_DEF } from './_site.js';
 import { BLOG3 } from './_blog3.js';
 import { BLOG4, BLOG4_DATES } from './_blog4.js';
@@ -147,6 +147,32 @@ ${(p.sp || []).length ? `<h2>${u ? 'Характеристики' : 'Specificati
   return `<div class="ssr wrap">${body}${nav}</div>`;
 }
 
+/* SEO статей: обкладинка для соцмереж (1200×630), розмітка статті, хлібних крихт і FAQ для пошуковиків */
+const OGJ = new Set('armuvannia-perekryttia,armuvannia-stiazhky,detali-za-zrazkom,fiksator-zirochka-stiny,fiksatory-armatury-optom,fiksatory-fundamentna-plyta,komplektatsiia-obiekta,kontraktne-lyttia-plastyku,kontraktne-vyrobnytstvo,lyttia-malymy-partiiamy,lyttia-plastyku-lviv,plastykovi-fiksatory,plastykovi-korpusy,remont-presform,rozrakhunok-fiksatoriv,strichkovyi-fundament,vyhotovlennia-presform,zamina-importnykh-detalei'.split(','));
+const postOf = (m, D) => (m && m.k && m.k[0] === 'b' && m.k !== 'blog' && m.R ? D.posts.find((x) => String(x.id) === String(m.R.a)) || null : null);
+function ogImg(po, origin) {
+  const s = typeof po.img === 'string' ? po.img : '';
+  if (/^https:\/\/images\.pexels\.com\/photos\/\d+\//.test(s)) return s.split('?')[0] + '?auto=compress&cs=tinysrgb&fit=crop&w=1200&h=630';
+  const mm = s.match(/^\/assets\/img\/blog\/([a-z0-9-]+)\.webp$/);
+  if (mm && OGJ.has(mm[1])) return origin + '/assets/img/blog/og/' + mm[1] + '.jpg';
+  if (/^https:\/\//.test(s)) return s;
+  return origin + '/assets/img/og-cover.jpg';
+}
+function postLd(po, L, D, origin, here) {
+  const i = L === 'en' ? 1 : 0, u = !i, t = strip(po.t[i] || po.t[0]), d = strip(po.e[i] || po.e[0]);
+  const org = { '@type': 'Organization', name: 'PLASTIZA', url: origin + '/', logo: { '@type': 'ImageObject', url: origin + '/assets/icons/icon-512.png' } };
+  const out = [{ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: t.slice(0, 110), description: d, image: [ogImg(po, origin)], datePublished: po.date, dateModified: po.upd || po.date, inLanguage: u ? 'uk-UA' : 'en', mainEntityOfPage: { '@type': 'WebPage', '@id': here }, author: org, publisher: org, articleSection: Array.isArray(po.tag) ? po.tag[i] || po.tag[0] : undefined },
+    { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [[u ? 'Головна' : 'Home', origin + rtPath(rtFromKey('home'), L, D)], [u ? 'Блог' : 'Blog', origin + rtPath(rtFromKey('blog'), L, D)], [t, here]].map(([n, it], k) => ({ '@type': 'ListItem', position: k + 1, name: n, item: it })) }];
+  const b = (po.b && (po.b[i] && po.b[i].length ? po.b[i] : po.b[0])) || [];
+  const f = b.findIndex((x) => Array.isArray(x) && x[0] === 'h2' && /Часті питання|FAQ|Frequently/i.test(strip(x[1])));
+  if (f >= 0) {
+    const qa = [];
+    for (let j = f + 1; j < b.length && b[j][0] !== 'h2'; j++) if (b[j][0] === 'h3' && b[j + 1] && b[j + 1][0] === 'p') qa.push({ '@type': 'Question', name: strip(b[j][1]), acceptedAnswer: { '@type': 'Answer', text: strip(b[j + 1][1]) } });
+    if (qa.length >= 2) out.push({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: qa });
+  }
+  return out.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
+}
+
 function head(m, L, D, origin) {
   const meta = rtMeta(m.R, L, D), here = origin + rtPath(m.R, L, D);
   const alt = m.k === '404' ? '' : [['uk', 'uk'], ['en', 'en'], ['x-default', 'uk']].map(([hl, l]) => `<link rel="alternate" hreflang="${hl}" href="${esc(origin + rtPath(m.R, l, D))}">`).join('\n');
@@ -160,6 +186,7 @@ function head(m, L, D, origin) {
 ${m.k === 'faq' && D.faqs && D.faqs.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: D.faqs.map((f) => ({ '@type': 'Question', name: (f.q && (f.q[L] || f.q.uk)) || '', acceptedAnswer: { '@type': 'Answer', text: strip((f.a && (f.a[L] || f.a.uk)) || '') } })) }).replace(/</g, '\\u003c')}</script>` : ''}
 ${m.k === '404' ? '' : `<link rel="canonical" href="${esc(here)}">`}
 ${alt}
+${(() => { const po = postOf(m, D); return po ? postLd(po, L, D, origin, here) + `\n<meta property="article:published_time" content="${esc(po.date)}">` : ''; })()}
 <meta property="og:locale" content="${L === 'en' ? 'en_US' : 'uk_UA'}">
 <meta property="og:title" content="${esc(meta.t)}">
 <meta property="og:description" content="${esc(meta.d)}">
@@ -170,7 +197,8 @@ function sitemap(D, origin) {
   const x = rtAll(D).map((e) => {
     const alts = ['uk', 'en'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(origin + rtPath(e.R, l, D))}"/>`).join('');
     const pr = e.k === 'home' ? '1.0' : /^p/.test(e.k) ? '0.8' : /^b/.test(e.k) && e.k !== 'blog' ? '0.6' : '0.7';
-    return ['uk', 'en'].map((l) => `<url><loc>${esc(origin + rtPath(e.R, l, D))}</loc>${alts}<priority>${pr}</priority></url>`).join('\n');
+    const po = /^b\d/.test(e.k) ? D.posts.find((x) => 'b' + x.id === e.k) : null, lm = po && /^\d{4}-\d{2}-\d{2}$/.test(String(po.upd || po.date)) ? `<lastmod>${po.upd || po.date}</lastmod>` : '';
+    return ['uk', 'en'].map((l) => `<url><loc>${esc(origin + rtPath(e.R, l, D))}</loc>${lm}${alts}<priority>${pr}</priority></url>`).join('\n');
   }).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${x}\n</urlset>\n`;
 }
@@ -263,6 +291,8 @@ export async function GET(req) {
     .replace('<!--@SSR@-->', () => PH[1] + ssr(m, L, D)).replace('</head>', () => PH[0] + '</head>')
     .replace('<!--@PRELOAD@-->', m.k === 'home' || m.k === 'about' ? '<link rel="preload" as="image" href="/assets/hero/poster.webp" fetchpriority="high" media="(min-width: 761px)">' : '')
     .replace('<!--@DATA@-->', `<script>window.PZ_DATA=${J(Z)};</script>`);
-  return new Response(html, { status, headers: H_HTML });
+  const PO = postOf(m, D);
+  const html2 = PO ? html.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">').replace(/<meta property="og:image" content="[^"]*">/, () => `<meta property="og:image" content="${esc(ogImg(PO, origin))}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">`) : html;
+  return new Response(html2, { status, headers: H_HTML });
 }
 export const HEAD = GET;
