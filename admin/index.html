@@ -1961,7 +1961,7 @@ function fileList9(fs){if(!fs||!fs.length)return '<span class="muted">Немає
 
 function fileChips9(fs){return (fs||[]).map(f=>{const o=typeof f==='string'?{n:f,u:/^https?:/.test(f)?f:''}:f||{};const u=o.u||'';return `<a class="fl" href="${u?esc(u):'#'}" ${u?'target="_blank" rel="noopener"':'data-dl'} title="${u?'Відкрити файл':'Файл надіслано лише в Telegram'}">${ic(u?'link':'file',16)}<span>${esc(o.n||u.split('/').pop())}</span>${ic(u?'ext':'dn',14)}</a>`}).join('')}
 /* ---------- огляд: «Потребує уваги» з актуальних даних ---------- */
-function att9(){const a=[['seo','Сайт закрито від індексації','Тимчасовий домен plastiza.org — noindex на всіх сторінках. Зняти при переході на основний домен']];
+function att9(){const a=[]; /* індексацію відкрито 26.11.2026 — попередження про noindex прибрано */
  const D=D9(),bad=rtAll(D).filter(x=>{const m=rtMeta(x.R,'uk',D);return m.t.length>65||m.t.length<30||m.d.length<120||m.d.length>160}).length;
  if(bad)a.push(['seo',`${bad} ${bad%10===1&&bad%100!==11?'сторінка':bad%10>=2&&bad%10<=4&&(bad%100<10||bad%100>=20)?'сторінки':'сторінок'} з довгим або коротким title / description`,'Рекомендовано: title 30–65 символів, description 120–160']);
  if(!CTS.edrpou||/^0+$/.test(CTS.edrpou))a.push(['contacts','Не вказано код ЄДРПОУ','Показується на сайті як 00000000']);
