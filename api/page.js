@@ -9,6 +9,7 @@ import { BLOG4, BLOG4_DATES } from './_blog4.js';
 import { BLOG5 } from './_blog5.js';
 import { blog6Post, blog6Seo } from './_blog6.js';
 import { BLOG7, BLOG7_META } from './_blog7.js';
+import { BLOG8, BLOG8_META } from './_blog8.js';
 import { PRE, PRE_T, PRE_D } from './_pre.js';
 import { LQ } from './_lq.js';
 import { CR_T, CR_X, CR_P } from './_crit.js';
@@ -82,6 +83,19 @@ async function loadDb() {
         await sql(`INSERT INTO settings(key, value, updated_at) VALUES('site.blog7', 'true'::jsonb, now()) ON CONFLICT (key) DO NOTHING`);
         o['site.posts'] = ps; o['site.seo'] = seo; o['site.blog7'] = true;
       } catch (e) { console.error('blog7', e); }
+    }
+    if (Array.isArray(o['site.posts']) && o['site.blog7'] && !o['site.blog8']) {
+      try {
+        const ps = o['site.posts'].slice();
+        BLOG8.forEach((n) => { if (!ps.some((p) => p && String(p.id) === String(n.id))) ps.push(n); });
+        ps.sort((a, b) => String(b && b.date).localeCompare(String(a && a.date)));
+        const seo = o['site.seo'] && typeof o['site.seo'] === 'object' ? { ...o['site.seo'] } : {}; seo.meta = { ...(seo.meta || {}) };
+        for (const id in BLOG8_META) { const k = 'b' + id; if (!seo.meta[k]) seo.meta[k] = { uk: { t: '', d: BLOG8_META[id][0] }, en: { t: '', d: BLOG8_META[id][1] } }; }
+        await sql(`INSERT INTO settings(key, value, updated_at) VALUES('site.posts', $1::jsonb, now()) ON CONFLICT (key) DO UPDATE SET value = $1::jsonb, updated_at = now()`, [JSON.stringify(ps)]);
+        await sql(`INSERT INTO settings(key, value, updated_at) VALUES('site.seo', $1::jsonb, now()) ON CONFLICT (key) DO UPDATE SET value = $1::jsonb, updated_at = now()`, [JSON.stringify(seo)]);
+        await sql(`INSERT INTO settings(key, value, updated_at) VALUES('site.blog8', 'true'::jsonb, now()) ON CONFLICT (key) DO NOTHING`);
+        o['site.posts'] = ps; o['site.seo'] = seo; o['site.blog8'] = true;
+      } catch (e) { console.error('blog8', e); }
     }
     cache = { at: Date.now(), rows: o };
     return o;
