@@ -173,6 +173,47 @@ function postLd(po, L, D, origin, here) {
   return out.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
 }
 
+/* розмітка schema.org для головної, послуг і товарів (пошук Google і ШІ-пошук) */
+function pageLd(m, L, D, origin, here) {
+  const u = L !== 'en', i = u ? 0 : 1, k = m.k, out = [], c = D.contacts || {}, home = origin + rtPath(rtFromKey('home'), L, D);
+  const tel = (c.phones || []).map((x) => '+' + String(x).replace(/\D/g, ''));
+  const bc = (items) => ({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: items.map(([n, it], j) => ({ '@type': 'ListItem', position: j + 1, name: n, item: it })) });
+  const org = { '@type': 'Organization', '@id': origin + '/#org', name: u ? 'ТОВ «Пластіза»' : 'PLASTIZA LLC', alternateName: 'PLASTIZA', url: origin + '/' };
+  if (k === 'home') {
+    const addr = (c.addr || []).map((a) => { const mm = String(a.uk || '').match(/^(\d{5}),\s*м\.\s*([^,]+),\s*(.+)$/); return mm ? { '@type': 'PostalAddress', streetAddress: mm[3], addressLocality: mm[2], postalCode: mm[1], addressCountry: 'UA' } : null; }).filter(Boolean);
+    out.push({ '@context': 'https://schema.org', '@type': 'WebSite', '@id': origin + '/#website', url: home, name: 'PLASTIZA', inLanguage: u ? 'uk-UA' : 'en', publisher: { '@id': origin + '/#org' } });
+    out.push({ '@context': 'https://schema.org', '@type': ['Organization', 'LocalBusiness'], '@id': origin + '/#org', name: org.name, legalName: 'ТОВ «Пластіза»', alternateName: 'PLASTIZA', url: origin + '/', logo: origin + '/assets/icons/icon-512.png', image: origin + '/assets/img/og-cover.jpg',
+      description: u ? 'Український виробник пластикових деталей: фіксатори арматури, елементи опалубки, лиття пластику під тиском на замовлення та виготовлення пресформ. Власне виробництво у Львові.' : 'Ukrainian manufacturer of plastic parts: rebar spacers, formwork accessories, custom plastic injection molding and mold making. In-house production in Lviv.',
+      email: c.email || undefined, telephone: tel[0], contactPoint: tel.map((t) => ({ '@type': 'ContactPoint', telephone: t, contactType: 'sales', availableLanguage: ['uk', 'en'] })),
+      address: addr.length ? addr : undefined, identifier: c.edrpou ? { '@type': 'PropertyValue', propertyID: u ? 'ЄДРПОУ' : 'EDRPOU', value: String(c.edrpou) } : undefined,
+      openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
+      areaServed: [{ '@type': 'Country', name: u ? 'Україна' : 'Ukraine' }, { '@type': 'Place', name: u ? 'Європейський Союз' : 'European Union' }],
+      knowsAbout: u ? ['виробництво пластикових деталей', 'лиття пластику під тиском', 'виготовлення пресформ', 'фіксатори арматури', 'елементи опалубки'] : ['plastic parts manufacturing', 'plastic injection molding', 'mold making', 'rebar spacers', 'formwork accessories'] });
+  }
+  const SRV = { oem: [u ? 'Лиття пластику та виготовлення пресформ' : 'Plastic injection molding and mold making', 'Manufacturing'], srv0: [u ? 'Лиття пластику під тиском на замовлення' : 'Custom plastic injection molding', 'Plastic injection molding'], srv1: [u ? 'Виготовлення пресформ для лиття пластику' : 'Injection mold making', 'Mold making'], srv2: [u ? 'Комплектація будівельних об’єктів' : 'Construction site supply', 'Construction supply'] };
+  if (SRV[k]) {
+    const meta = rtMeta(m.R, L, D), N = rtPageNames();
+    out.push({ '@context': 'https://schema.org', '@type': 'Service', name: SRV[k][0], serviceType: SRV[k][1], description: meta.d, url: here, provider: org, areaServed: [{ '@type': 'Country', name: u ? 'Україна' : 'Ukraine' }, { '@type': 'Place', name: u ? 'Європейський Союз' : 'European Union' }] });
+    const tr = [[N.home[i], home]];
+    if (k !== 'oem') tr.push([N.oem[i], origin + rtPath(rtFromKey('oem'), L, D)]);
+    tr.push([N[k][i], here]);
+    out.push(bc(tr));
+  }
+  if (/^p\d+-\d+$/.test(k)) {
+    const [id, vi] = k.slice(1).split('-').map(Number), p = (D.prods || []).find((x) => x.id == id);
+    if (p && p.v[vi]) {
+      const v = p.v[vi], sz = Array.isArray(v[0]) ? v[0][i] : v[0], nm = (p.n[L] || p.n.uk) + ' ' + sz, pr = Number(String(v[1]).replace(',', '.'));
+      const ld = { '@context': 'https://schema.org', '@type': 'Product', name: nm, description: strip((p.d && (p.d[L] || p.d.uk)) || ''), sku: 'PZ-' + p.id + '-' + vi, brand: { '@type': 'Brand', name: 'PLASTIZA' }, manufacturer: org, url: here,
+        additionalProperty: (p.sp || []).map((s) => ({ '@type': 'PropertyValue', name: s[u ? 0 : 1], value: s[u ? 2 : 3] })) };
+      if (pr > 0) ld.offers = { '@type': 'Offer', price: String(pr), priceCurrency: 'UAH', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', url: here, seller: org };
+      out.push(ld);
+      const cat = p.cat === 'form' ? 'cat_form' : 'cat_rebar', N = rtPageNames();
+      out.push(bc([[N.home[i], home], [N[cat][i], origin + rtPath(rtFromKey(cat), L, D)], [nm, here]]));
+    }
+  }
+  return out.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
+}
+
 function head(m, L, D, origin) {
   const meta = rtMeta(m.R, L, D), here = origin + rtPath(m.R, L, D);
   const alt = m.k === '404' ? '' : [['uk', 'uk'], ['en', 'en'], ['x-default', 'uk']].map(([hl, l]) => `<link rel="alternate" hreflang="${hl}" href="${esc(origin + rtPath(m.R, l, D))}">`).join('\n');
@@ -185,6 +226,7 @@ function head(m, L, D, origin) {
 <meta name="robots" content="${INDEXING && m.k !== '404' ? 'index, follow' : 'noindex, nofollow'}">
 ${m.k === 'faq' && D.faqs && D.faqs.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: D.faqs.map((f) => ({ '@type': 'Question', name: (f.q && (f.q[L] || f.q.uk)) || '', acceptedAnswer: { '@type': 'Answer', text: strip((f.a && (f.a[L] || f.a.uk)) || '') } })) }).replace(/</g, '\\u003c')}</script>` : ''}
 ${m.k === '404' ? '' : `<link rel="canonical" href="${esc(here)}">`}
+${m.k === '404' ? '' : pageLd(m, L, D, origin, here)}
 ${alt}
 ${(() => { const po = postOf(m, D); return po ? postLd(po, L, D, origin, here) + `\n<meta property="article:published_time" content="${esc(po.date)}">` : ''; })()}
 <meta property="og:locale" content="${L === 'en' ? 'en_US' : 'uk_UA'}">

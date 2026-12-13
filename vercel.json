@@ -86,7 +86,7 @@
       "destination": "/api/page?path="
     },
     {
-      "source": "/:path((?!api/|assets/|css/|js/|admin|robots\\.txt|site\\.webmanifest|favicon|google[0-9a-z]+\\.html).*)",
+      "source": "/:path((?!api/|assets/|css/|js/|admin|robots\\.txt|llms\\.txt|site\\.webmanifest|favicon|google[0-9a-z]+\\.html).*)",
       "destination": "/api/page?path=:path"
     }
   ]
