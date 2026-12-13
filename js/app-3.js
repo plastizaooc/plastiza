@@ -229,7 +229,7 @@ pushLead=function(data){_pushLead0(data);if(/^file:/.test(location.href))return;
  const u=lang==='uk',files=[];if(_leadForm)_leadForm.querySelectorAll('input[type=file]').forEach(i=>[...(i.files||[])].forEach(f=>files.push(f)));_leadForm=null;
  const body=new FormData(),d={...data};delete d.okText;if(!d.files||!d.files.length)d.files=files.map(f=>f.name);
  body.append('data',JSON.stringify(d));let tot=0;files.slice(0,5).forEach(f=>{tot+=f.size;if(tot<=4*1024*1024)body.append('files',f,f.name)});
- fetch(LEAD_API,{method:'POST',body}).then(r=>r.ok?r.json():Promise.reject(r.status)).catch(()=>{const el=$('#toast');el.textContent=u?'Не вдалося надіслати заявку. Зателефонуйте нам: +380 (96) 682-14-63':'Could not send the request. Please call +380 96 682 14 63';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),6000)})};
+ fetch(LEAD_API,{method:'POST',body}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(()=>{try{if(window.gtag)gtag('event','conversion',{send_to:'AW-18596455297/tRKVCLXT0r8dEIHHvaNF',value:1.0,currency:'UAH'})}catch(e){}}).catch(()=>{const el=$('#toast');el.textContent=u?'Не вдалося надіслати заявку. Зателефонуйте нам: +380 (96) 682-14-63':'Could not send the request. Please call +380 96 682 14 63';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),6000)})};
 
 /*FIXJS10-START*//*@BEFORE-BOOT*/
 /* 03.11: головна — секція «Переваги» замінена на «Географія» (мапа доставки) одразу під рядком послуг;
