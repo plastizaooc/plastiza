@@ -2,7 +2,7 @@
 // дані з адмінки (window.PZ_DATA) і базовий HTML для пошукових систем ще до запуску JS.
 // Також: /sitemap.xml (?sitemap=1), JSON для превʼю (?json=1), редіректи з адмінки.
 import { SHELL } from './_shell.js';
-import { rtParse, rtIndex, rtPath, rtMeta, rtAll, rtKey, rtPageNames, rtFromKey } from './_routes.js';
+import { rtParse, rtIndex, rtPath, rtMeta, rtAll, rtKey, rtPageNames, rtFromKey, rtProdKw } from './_routes.js';
 import { SITE_DEF } from './_site.js';
 import { BLOG3 } from './_blog3.js';
 import { BLOG4, BLOG4_DATES } from './_blog4.js';
@@ -188,12 +188,12 @@ function pageLd(m, L, D, origin, here) {
       address: addr.length ? addr : undefined, identifier: c.edrpou ? { '@type': 'PropertyValue', propertyID: u ? 'ЄДРПОУ' : 'EDRPOU', value: String(c.edrpou) } : undefined,
       openingHoursSpecification: { '@type': 'OpeningHoursSpecification', dayOfWeek: ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'], opens: '09:00', closes: '18:00' },
       areaServed: [{ '@type': 'Country', name: u ? 'Україна' : 'Ukraine' }, { '@type': 'Place', name: u ? 'Європейський Союз' : 'European Union' }],
-      knowsAbout: u ? ['виробництво пластикових деталей', 'лиття пластику під тиском', 'виготовлення пресформ', 'фіксатори арматури', 'елементи опалубки'] : ['plastic parts manufacturing', 'plastic injection molding', 'mold making', 'rebar spacers', 'formwork accessories'] });
+      knowsAbout: u ? ['виробництво пластикових деталей', 'виробництво пластмасових виробів', 'лиття пластику під тиском', 'лиття пластмас під тиском', 'контрактне виробництво пластикових виробів', 'виготовлення пресформ', 'ремонт пресформ', 'фіксатори арматури', 'фіксатори захисного шару бетону', 'комплектуючі для опалубки', 'поліпропілен (PP)', 'поліетилен (PE)', 'ABS'] : ['plastic parts manufacturing', 'plastic injection molding', 'contract plastic manufacturing', 'mold making', 'mold repair', 'rebar spacers', 'concrete cover spacers', 'formwork accessories', 'polypropylene (PP)', 'polyethylene (PE)', 'ABS'] });
   }
-  const SRV = { oem: [u ? 'Лиття пластику та виготовлення пресформ' : 'Plastic injection molding and mold making', 'Manufacturing'], srv0: [u ? 'Лиття пластику під тиском на замовлення' : 'Custom plastic injection molding', 'Plastic injection molding'], srv1: [u ? 'Виготовлення пресформ для лиття пластику' : 'Injection mold making', 'Mold making'], srv2: [u ? 'Комплектація будівельних об’єктів' : 'Construction site supply', 'Construction supply'] };
+  const SRV = { oem: [u ? 'Лиття пластику та виготовлення пресформ' : 'Plastic injection molding and mold making', 'Manufacturing', u ? ['Контрактне виробництво пластикових виробів', 'Виготовлення пластикових виробів на замовлення'] : ['Contract plastic manufacturing', 'OEM plastic parts']], srv0: [u ? 'Лиття пластику під тиском на замовлення' : 'Custom plastic injection molding', 'Plastic injection molding', u ? ['Лиття пластмас під тиском', 'Виготовлення пластикових деталей за кресленням', 'Лиття пластикових виробів малими партіями і серійно'] : ['Plastic parts from drawings', 'Low-volume injection molding']], srv1: [u ? 'Виготовлення пресформ для лиття пластику' : 'Injection mold making', 'Mold making', u ? ['Виготовлення прес-форм', 'Проєктування пресформ', 'Ремонт і доопрацювання пресформ'] : ['Mold design and manufacturing', 'Mold repair']], srv2: [u ? 'Комплектація будівельних об’єктів' : 'Construction site supply', 'Construction supply', u ? ['Постачання будматеріалів на об’єкт'] : ['Construction materials supply']] };
   if (SRV[k]) {
     const meta = rtMeta(m.R, L, D), N = rtPageNames();
-    out.push({ '@context': 'https://schema.org', '@type': 'Service', name: SRV[k][0], serviceType: SRV[k][1], description: meta.d, url: here, provider: org, areaServed: [{ '@type': 'Country', name: u ? 'Україна' : 'Ukraine' }, { '@type': 'Place', name: u ? 'Європейський Союз' : 'European Union' }] });
+    out.push({ '@context': 'https://schema.org', '@type': 'Service', name: SRV[k][0], alternateName: SRV[k][2], serviceType: SRV[k][1], description: meta.d, url: here, provider: org, areaServed: [{ '@type': 'Country', name: u ? 'Україна' : 'Ukraine' }, { '@type': 'Place', name: u ? 'Європейський Союз' : 'European Union' }] });
     const tr = [[N.home[i], home]];
     if (k !== 'oem') tr.push([N.oem[i], origin + rtPath(rtFromKey('oem'), L, D)]);
     tr.push([N[k][i], here]);
@@ -203,7 +203,7 @@ function pageLd(m, L, D, origin, here) {
     const [id, vi] = k.slice(1).split('-').map(Number), p = (D.prods || []).find((x) => x.id == id);
     if (p && p.v[vi]) {
       const v = p.v[vi], sz = Array.isArray(v[0]) ? v[0][i] : v[0], nm = (p.n[L] || p.n.uk) + ' ' + sz, pr = Number(String(v[1]).replace(',', '.'));
-      const ld = { '@context': 'https://schema.org', '@type': 'Product', name: nm, description: strip((p.d && (p.d[L] || p.d.uk)) || ''), sku: 'PZ-' + p.id + '-' + vi, brand: { '@type': 'Brand', name: 'PLASTIZA' }, manufacturer: org, url: here,
+      const kw = rtProdKw(p.id, L), ld = { '@context': 'https://schema.org', '@type': 'Product', name: nm, description: (kw ? kw.charAt(0).toUpperCase() + kw.slice(1) + '. ' : '') + strip((p.d && (p.d[L] || p.d.uk)) || ''), category: kw || undefined, sku: 'PZ-' + p.id + '-' + vi, brand: { '@type': 'Brand', name: 'PLASTIZA' }, manufacturer: org, url: here,
         additionalProperty: (p.sp || []).map((s) => ({ '@type': 'PropertyValue', name: s[u ? 0 : 1], value: s[u ? 2 : 3] })) };
       if (pr > 0) ld.offers = { '@type': 'Offer', price: String(pr), priceCurrency: 'UAH', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', url: here, seller: org };
       out.push(ld);
