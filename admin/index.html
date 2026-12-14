@@ -2273,6 +2273,47 @@ ${empty?`<p class="muted" style="font-size:13px;margin-top:10px">Поки що �
 document.addEventListener('click',e=>{const b=e.target.closest('[data-visd9]');if(!b)return;VIS9.days=+b.dataset.visd9;VIS9.data=null;visLoad9();render()});
 </script>
 <script>
+/* ---------- Аналітика: що натискають на сайті (js/track.js → /api/hit → таблиця ev; без cookies) ---------- */
+var CK9={days:30,data:null,busy:false,err:'',all:false};
+var CK9K={call:'Дзвінки (телефон)',mail:'Email',msg:'Месенджери',form:'Відкрили форму / розрахунок',lead:'Надіслали заявку',pdf:'PDF-каталог',ext:'Зовнішні посилання',nav:'Переходи сайтом',btn:'Інші кнопки'};
+var CK9I={call:'📞',mail:'✉️',msg:'💬',form:'📝',lead:'✅',pdf:'📄',ext:'↗️',nav:'➡️',btn:'🔘'};
+function ckDemo9(n){const k=[['nav',140,60],['call',14,11],['msg',9,8],['form',12,10],['lead',4,4],['pdf',7,6],['mail',3,3],['ext',5,4],['btn',20,12]];
+ const top=[['nav','Каталог','go:catalog',48,30],['call','+380 (96) 682-14-63','+380966821463',9,8],['form','Запросити розрахунок','rfq',8,7],['msg','Telegram','https://t.me/…',6,6],['pdf','Завантажити PDF-каталог','go:pdf',5,5],['nav','Фіксатор «Настил»','go:product:1',21,15]].map(([kind,label,target,n,u])=>({kind,label,target,n,u}));
+ return {days:n,demo:true,kinds:k.map(([k,n,u])=>({k,n,u})),top,pages:[{k:'/',n:70},{k:'/katalog',n:44},{k:'/fiksator-nastyl',n:21}],contacts:[{k:'/',n:12},{k:'/kontakty',n:9}],
+  recent:[{t:'14.12 21:40',path:'/fiksator-nastyl',kind:'call',label:'+380 (96) 682-14-63',dev:'Телефон',lang:'uk',vh:'a3f2'},{t:'14.12 21:39',path:'/katalog',kind:'nav',label:'Фіксатор «Настил»',dev:'Телефон',lang:'uk',vh:'a3f2'}],
+  tot:{n:214,u:70,c:26,l:4},since:'—'}}
+function ckLoad9(){if(CK9.busy)return;if(!LIVE){CK9.data=ckDemo9(CK9.days);return}CK9.busy=true;CK9.err='';
+ api('clicks.stats',{days:CK9.days}).then(r=>{CK9.data=r}).catch(e=>{CK9.err=e.message}).finally(()=>{CK9.busy=false;if(VIEW==='analytics')render()})}
+function ckPage9(p){try{return visName9(p)}catch(_){return p}}
+function vClicks9(){const D=CK9.data;
+ const per=`<div style="display:flex;gap:6px;flex-wrap:wrap">${[[1,'Сьогодні'],[7,'7 днів'],[30,'30 днів'],[90,'90 днів']].map(([n,l])=>`<button class="btn ${CK9.days===n?'':'s'} sm" data-ckd9="${n}">${l}</button>`).join('')}</div>`;
+ const head=`<div class="isl sec" style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0;font-size:20px">Що натискають на сайті</h2>${per}</div>`;
+ if(!D)return head+`<div class="isl"><div class="card" style="padding:22px">${CK9.err?'⚠️ '+esc(CK9.err):'Завантаження…'}</div></div>`;
+ const t=D.tot||{n:0,u:0,c:0,l:0},nm=k=>CK9K[k]||k;
+ const kpi=`<div class="isl grid g4">
+<div class="card kpi"><span class="k">Усі кліки</span><span class="v">${t.n}</span><span class="d muted">за ${D.days===1?'сьогодні':D.days+' дн.'}</span></div>
+<div class="card kpi"><span class="k">Хто натискав</span><span class="v">${t.u}</span><span class="d muted">відвідувачів</span></div>
+<div class="card kpi"><span class="k">Дзвінки, email, месенджери</span><span class="v">${t.c}</span><span class="d muted">кліків на контакти</span></div>
+<div class="card kpi"><span class="k">Надіслані заявки</span><span class="v">${t.l}</span><span class="d up">з форм сайту</span></div></div>`;
+ if(!t.n)return head+kpi+`<p class="muted" style="font-size:13px;margin-top:10px">Поки що немає кліків за цей період. Лічильник рахує з ${esc(D.since||'моменту запуску')}.</p>`;
+ const kinds=(D.kinds||[]).map(x=>[(CK9I[x.k]||'')+' '+nm(x.k),x.n]);
+ const rows=(D.top||[]).slice(0,CK9.all?40:15);
+ const top=`<div class="tw"><table class="an-t ck9"><thead><tr><th>Що натиснули</th><th>Тип</th><th>Кліків</th><th>Людей</th></tr></thead><tbody>${rows.map(r=>`<tr><td><b>${esc(r.label||'—')}</b>${r.target&&!/^go:|^rfq$|^btn$|^[.#]/.test(r.target)?`<br><small class="muted mono">${esc(r.target)}</small>`:''}</td><td>${esc(nm(r.kind))}</td><td><b>${r.n}</b></td><td>${r.u}</td></tr>`).join('')}</tbody></table></div>${(D.top||[]).length>15?`<button class="btn s sm" data-ckall9 style="margin-top:10px">${CK9.all?'Показати менше':'Показати всі'}</button>`:''}`;
+ const rec=`<div class="tw" style="max-height:420px;overflow:auto"><table class="an-t ck9"><thead><tr><th>Час</th><th>Відвідувач</th><th>Сторінка</th><th>Дія</th></tr></thead><tbody>${(D.recent||[]).map(r=>`<tr><td class="mono">${esc(r.t)}</td><td><span class="mono">#${esc(r.vh)}</span> <small class="muted">${esc(r.dev||'')}${r.lang==='en'?' · EN':''}</small></td><td>${esc(ckPage9(r.path))}</td><td>${CK9I[r.kind]||''} ${esc(r.label||nm(r.kind))}</td></tr>`).join('')}</tbody></table></div>`;
+ return head+kpi+`
+<div class="isl grid g2 sec"><div class="card"><div class="card-h"><h2>Типи дій</h2><small>кліки</small></div>${hbars(kinds)}</div>
+<div class="card"><div class="card-h"><h2>Де натискають контакти й форми</h2><small>кліки</small></div>${(D.contacts||[]).length?hbars(D.contacts.map(x=>[ckPage9(x.k),x.n])):'<p class="muted" style="font-size:13px">Ще немає.</p>'}</div></div>
+<div class="isl grid sec"><div class="card"><div class="card-h"><h2>Найпопулярніші кнопки й посилання</h2><small>${D.days===1?'сьогодні':D.days+' дн.'}</small></div>${top}</div></div>
+<div class="isl grid g2 sec"><div class="card"><div class="card-h"><h2>Сторінки з найбільшою кількістю кліків</h2><small>кліки</small></div>${hbars((D.pages||[]).map(x=>[ckPage9(x.k),x.n]))}</div>
+<div class="card"><div class="card-h"><h2>Останні дії відвідувачів</h2><small>100 останніх</small></div>${rec}</div></div>
+<p class="muted" style="font-size:12.5px;margin-top:10px">Рахує сайт сам: без cookies, IP не зберігається, адмінка й боти не враховуються. «Відвідувач #…» — умовна позначка, однакова для однієї людини протягом дня, щоб бачити послідовність дій. Дані з ${esc(D.since||'—')}.${D.demo?' Зараз показано приклад.':''}</p>`}
+(function(){const st=document.createElement('style');st.textContent='.an-t.ck9 td,.an-t.ck9 th{text-align:left!important;white-space:normal!important;vertical-align:top}.an-t.ck9 td:nth-child(3),.an-t.ck9 td:nth-child(4){white-space:nowrap!important}';document.head.appendChild(st);
+ const _vA=vAnalytics;vAnalytics=function(){if(!CK9.data&&!CK9.busy)ckLoad9();let h=_vA();
+  const mk='<div class="isl sec"><h2 style="margin:8px 0 0;font-size:20px">Заявки</h2></div>',i=h.indexOf(mk);
+  return i<0?h+vClicks9():h.slice(0,i)+vClicks9()+h.slice(i)}})();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ckd9]');if(b){CK9.days=+b.dataset.ckd9;CK9.data=null;ckLoad9();render();return}if(e.target.closest('[data-ckall9]')){CK9.all=!CK9.all;render()}});
+</script>
+<script>
 /* шлях клієнта сайтом у картці заявки: джерело, сторінка входу, переходи, час на сайті */
 (function(){
  const _ml=mapLead;mapLead=function(r){const o=_ml(r);try{const j=(r.source||{}).j;if(j&&Array.isArray(j.p)&&j.p.length)o.src.j=j}catch(_){}return o};

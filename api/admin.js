@@ -188,6 +188,22 @@ const OPS = {
     return { days: n, daily, pages, srcs, devs, langs, tot: tot[0], since: first[0] && first[0].f };
   },
 
+  async 'clicks.stats'({ days }) {
+    // що натискають на сайті: таблиця ev (js/track.js → /api/hit), без cookies
+    const n = Math.min(365, Math.max(1, parseInt(days, 10) || 30));
+    const K = `(at AT TIME ZONE 'Europe/Kyiv')`, W = `${K} >= date_trunc('day', now() AT TIME ZONE 'Europe/Kyiv') - make_interval(days => $1::int - 1)`;
+    const [kinds, top, pages, contacts, recent, tot, first] = await Promise.all([
+      sql(`SELECT kind AS k, count(*)::int AS n, count(DISTINCT vh)::int AS u FROM ev WHERE ${W} GROUP BY kind ORDER BY n DESC`, [n]),
+      sql(`SELECT kind, label, max(target) AS target, count(*)::int AS n, count(DISTINCT vh)::int AS u FROM ev WHERE ${W} AND kind <> 'lead' GROUP BY kind, label ORDER BY n DESC LIMIT 40`, [n]),
+      sql(`SELECT path AS k, count(*)::int AS n FROM ev WHERE ${W} GROUP BY path ORDER BY n DESC LIMIT 12`, [n]),
+      sql(`SELECT path AS k, count(*)::int AS n FROM ev WHERE ${W} AND kind IN ('call','mail','msg','form','lead') GROUP BY path ORDER BY n DESC LIMIT 12`, [n]),
+      sql(`SELECT to_char(${K}, 'DD.MM HH24:MI') AS t, path, kind, label, dev, lang, vh FROM ev WHERE ${W} ORDER BY at DESC LIMIT 100`, [n]),
+      sql(`SELECT count(*)::int AS n, count(DISTINCT vh)::int AS u, count(*) FILTER (WHERE kind IN ('call','mail','msg'))::int AS c, count(*) FILTER (WHERE kind = 'lead')::int AS l FROM ev WHERE ${W}`, [n]),
+      sql(`SELECT to_char(min(at) AT TIME ZONE 'Europe/Kyiv', 'DD.MM.YYYY') AS f FROM ev`),
+    ]);
+    return { days: n, kinds, top, pages, contacts, recent: recent.map((r) => ({ ...r, vh: String(r.vh || '').slice(0, 4) })), tot: tot[0], since: first[0] && first[0].f };
+  },
+
   /* ---------- clients ---------- */
   async 'clients.list'() { return { overrides: await sql('SELECT * FROM clients') }; },
   async 'clients.save'(a, req, me) {
