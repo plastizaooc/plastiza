@@ -156,3 +156,5 @@
 #side .sm-si.sm-all:hover,#side .sm-si.sm-all[aria-current=page]{color:var(--acc)}
 @media (prefers-reduced-motion:reduce){#side .sm-acc-p,#side .sm-chev{transition:none}}
 /*FIX13-END*/
+/* Мобільна: відступ між заголовком «Розрахуємо ваше замовлення» і підзаголовком = відступу між «Зворотний зв’язок» і заголовком */
+@media (max-width:760px){html body #view .lf3 .s5-top{padding-bottom:0!important;margin-bottom:17px!important}}
