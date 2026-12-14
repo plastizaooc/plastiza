@@ -48,11 +48,17 @@ function __pzTail(done){var v=document.getElementById('view');
  (function next(){if(!__pzT||!__pzT.length){document.documentElement.classList.remove('pz-part');__pzTD=1;try{window.rtAfter&&rtAfter()}catch(e){}done();return}
   var n=__pzT.shift();v.appendChild(n);requestAnimationFrame(function(){setTimeout(next,0)})})()}
 (function(){var flush=function(){(window.requestIdleCallback||setTimeout)(__pzFlush,{timeout:1200})};
- var start=function(){requestAnimationFrame(function(){setTimeout(function(){__pzTail(function(){if(document.readyState==='complete')setTimeout(flush,60);else addEventListener('load',function(){setTimeout(flush,60)})})},0)})};
+ var tries=0,start=function(){if(__pzT===null&&tries++<40){setTimeout(start,50);return}requestAnimationFrame(function(){setTimeout(function(){__pzTail(function(){if(document.readyState==='complete')setTimeout(flush,60);else addEventListener('load',function(){setTimeout(flush,60)})})},0)})};
 /* решта сторінки й другорядні ініціалізатори — коли людина почне взаємодіяти (прокрутка, дотик, клавіша),
     коли низ першого екрана наближається, або через 7 с — що станеться раніше */
- var fired=0,EV=['scroll','wheel','touchstart','pointerdown','keydown','mousemove'],fire=function(){if(fired)return;fired=1;EV.forEach(function(e){removeEventListener(e,fire,{passive:true})});if(io)io.disconnect();start()},io=null;
- EV.forEach(function(e){addEventListener(e,fire,{passive:true})});setTimeout(fire,7000);
+ var fired=0,EV=['scroll','wheel','touchstart','pointerdown','keydown','mousemove'],
+  /* людина почала гортати: усе, чого ще бракує, додається одразу, щоб прокрутка не впиралася в порожнечу */
+  now=function(){if(__pzT!==null){EV.forEach(function(e){removeEventListener(e,now,{passive:true})});try{if(__pzT.length)__pzTailNow()}catch(e){}}fire()},
+  fire=function(){if(fired)return;fired=1;if(io)io.disconnect();start()},io=null;
+ EV.forEach(function(e){addEventListener(e,now,{passive:true})});setTimeout(fire,7000);
+ /* не чекаючи дій людини: щойно сторінка завантажилась і браузер вільний — домальовуємо решту по одному блоку */
+ var auto=function(){setTimeout(function(){(window.requestIdleCallback||function(f){setTimeout(f,1)})(fire,{timeout:1000})},200)};
+ if(document.readyState==='complete')auto();else addEventListener('load',auto);
  try{var sn=document.createElement('i');sn.style.cssText='display:block;height:1px';(document.getElementById('foot')||document.body).before(sn);
   io=new IntersectionObserver(function(es){if(es[0].isIntersecting)fire()},{rootMargin:'0px 0px 400px 0px'});setTimeout(function(){if(!fired)io.observe(sn)},300)}catch(e){}
 })();
