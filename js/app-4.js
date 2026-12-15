@@ -112,7 +112,7 @@ function __pzTail(done){var v=document.getElementById('view');
  function kmBody(){const x=T();
   const ms=(typeof MSGR!=='undefined'?MSGR:[]).map(m=>`<a class="km-m" href="${m[1]}" target="_blank" rel="noopener">${m[2]}<span>${m[0]}</span></a>`).join('');
   const tabs=KM.map((g,k)=>`<button type="button" class="km-tb" data-kmt="${k}" role="tab">${gn(g)}</button>`).join('');
-  const slides=KM.map((g,k)=>`<section class="km-s" id="km-g${k}" data-kmg="${k}" aria-label="${gn(g)}, ${k+1} / ${KM.length}"><ul class="km-tl">${g[2].map(it=>`<li class="km-t">${img(it[2],nm(it),240)}<span>${nm(it)}</span></li>`).join('')}<li class="km-t km-mo"><button type="button" data-km-f><b>${x.more}</b><span>${x.more2}</span></button></li></ul></section>`).join('');
+  const slides=KM.map((g,k)=>`<div class="km-s" role="group" id="km-g${k}" data-kmg="${k}" aria-label="${gn(g)}, ${k+1} / ${KM.length}"><ul class="km-tl">${g[2].map(it=>`<li class="km-t">${img(it[2],nm(it),240)}<span>${nm(it)}</span></li>`).join('')}<li class="km-t km-mo"><button type="button" data-km-f><b>${x.more}</b><span>${x.more2}</span></button></li></ul></div>`).join('');
   return `<div class="km-dh"><div><span class="km-dk">${x.dk}</span><b id="km-t">${x.dt}</b></div><button type="button" class="km-x" data-kmx aria-label="${x.close}">✕</button></div>
 <div class="km-bd"><div class="km-mn"><p class="km-n km-n2"><i aria-hidden="true">i</i><span>${x.note}</span></p>
 <div class="km-nv"><div class="km-tbs" role="tablist">${tabs}</div><div class="km-ar"><span class="km-pg num"><b>1</b> / ${KM.length}</span><button type="button" data-kmd="-1" aria-label="${x.prev}"></button><button type="button" data-kmd="1" aria-label="${x.next}"></button></div></div>

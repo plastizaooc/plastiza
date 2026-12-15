@@ -168,7 +168,7 @@
 .km-t span{display:block;margin-top:6px;font:700 12px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#12202E;overflow-wrap:anywhere}
 /* прев’ю на сторінці */
 .km-pv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
-.km-pv button.km-t{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding:10px 12px 12px;background:var(--qib,#F2F2F7);color:#12202E;cursor:pointer;transition:box-shadow .2s}
+.km-pv button.km-t{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding:10px 12px 12px;background:#fff;color:#12202E;cursor:pointer;transition:box-shadow .2s}
 .km-pv button.km-t:hover{box-shadow:inset 0 0 0 1.5px #12202E}
 .km-pv button.km-t:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 .km-pv .km-t img{transition:transform .35s ease}
