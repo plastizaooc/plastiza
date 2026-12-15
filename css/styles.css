@@ -165,9 +165,10 @@
 /* плитка з фото й підписом, як у каруселі */
 .km-t{position:relative;box-sizing:border-box;display:flex;flex-direction:column;min-width:0;padding:10px 12px 12px;background:var(--qib,#F2F2F7);color:#12202E}
 .km-t img{display:block;flex:1;min-height:0;width:100%;aspect-ratio:1;object-fit:contain;mix-blend-mode:multiply}
-.km-t span{display:block;margin-top:6px;font:700 12px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#12202E;overflow-wrap:anywhere}
+.km-t span{display:block;margin-top:6px;font:700 12px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.02em;text-transform:uppercase;color:#12202E;-webkit-hyphens:auto;hyphens:auto;overflow-wrap:break-word}
 /* прев’ю на сторінці */
-.km-pv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:8px}
+.km-pv{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:8px}
+.km-pv .km-t span{font-size:11px;letter-spacing:0}
 .km-pv button.km-t{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding:10px 12px 12px;background:#fff;color:#12202E;cursor:pointer;transition:box-shadow .2s}
 .km-pv button.km-t:hover{box-shadow:inset 0 0 0 1.5px #12202E}
 .km-pv button.km-t:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
@@ -184,8 +185,8 @@
 .km-n>i{flex:none;display:grid;place-items:center;width:22px;height:22px;margin-top:1px;border-radius:50%;background:var(--acc);color:#fff;font:700 12px/1 Manrope,system-ui,sans-serif;font-style:normal}
 .km-b{display:flex;gap:10px;flex-wrap:wrap}
 .km-b .btn{min-height:48px;padding:0 24px;white-space:nowrap}
-@media (max-width:1100px){.km-pv{grid-template-columns:repeat(4,minmax(0,1fr))}.km-ft{grid-template-columns:1fr}}
-@media (max-width:560px){.km-pv{gap:6px}.km-pv button.km-t,.km-t{padding:8px 8px 10px}.km-t span{font-size:10px}.km-all em{display:none}
+@media (max-width:1100px){.km-pv{grid-template-columns:repeat(3,minmax(0,1fr))}.km-pv .km-t img{max-height:150px}.km-ft{grid-template-columns:1fr}}
+@media (max-width:560px){.km-pv{gap:6px}.km-pv button.km-t,.km-t{padding:8px 8px 10px}.km-t span,.km-pv .km-t span{font-size:10px;letter-spacing:0}.km-all em{display:none}
  .km-ft{padding:16px}.km-b{flex-direction:column}.km-b .btn{width:100%;justify-content:center}}
 /* кнопка «Переглянути категорії» у першому екрані видима й на мобільному */
 html body #view .sp5-hd .sp5-b .btn.g[data-km]{display:inline-flex!important}
