@@ -219,6 +219,16 @@ dialog.km-dlg[open]{display:flex;flex-direction:column}
 .km-ar button:disabled{opacity:.35;cursor:default}
 .km-sl{flex:1;min-height:0;display:grid;grid-auto-flow:column;grid-auto-columns:100%;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none}
 .km-sl::-webkit-scrollbar{display:none}
+.km-bn{display:none;align-items:center;gap:8px;padding-top:4px}
+.km-bn .km-pg{flex:none;min-width:44px;margin:0;text-align:center}
+.km-bp{all:unset;flex:none;position:relative;width:48px;height:48px;border-radius:50%;border:1px solid var(--line);cursor:pointer}
+.km-bp::after{content:"";position:absolute;inset:0;margin:auto;width:8px;height:8px;border-top:1.6px solid var(--ink);border-right:1.6px solid var(--ink);transform:translateX(1px) rotate(-135deg)}
+.km-bx{all:unset;box-sizing:border-box;flex:1;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:48px;padding:0 18px 0 20px;border-radius:99px;background:var(--acc);color:#fff;font:700 12px/1.2 Manrope,system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.km-bx span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.km-bx::after{content:"";flex:none;width:8px;height:8px;border-top:1.6px solid currentColor;border-right:1.6px solid currentColor;transform:rotate(45deg)}
+.km-bp:disabled{opacity:.35;cursor:default}
+.km-bx:disabled{background:var(--bg);color:var(--mut);cursor:default}
+.km-bx:disabled::after{display:none}
 .km-s{min-width:0;min-height:0;scroll-snap-align:start;overflow-y:auto;scrollbar-width:thin}
 .km-tl{list-style:none;margin:0;padding:0;height:100%;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(100px,1fr));gap:8px}
 .km-tl .km-t img{aspect-ratio:auto}
@@ -267,6 +277,7 @@ dialog.km-dlg[open]{display:flex;flex-direction:column}
  .km-mn{padding:12px 16px 20px}
  .km-nv{flex-wrap:wrap;gap:10px}.km-tbs{flex:1 1 100%;margin:0 -16px;padding:0 16px}.km-ar{margin-left:auto}
  .km-sl{flex:none}.km-s{overflow:visible}
+ .km-bn{display:flex}
  .km-tl{height:auto;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:none;gap:6px}
  .km-tl .km-t img{aspect-ratio:1}
  .km-sd{overflow:visible;border-left:0;border-top:1px solid var(--hair);padding:24px 16px 96px}

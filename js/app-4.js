@@ -84,7 +84,7 @@ function __pzTail(done){var v=document.getElementById('view');
    note:'<b>Це узагальнений, не вичерпний перелік</b> категорій і товарів. Асортимент і наявність уточнюйте в менеджера: він підбере позиції під вашу специфікацію.',
    allc:'категорій у переліку',view:'Переглянути категорії',cons:'Консультація менеджера',
    dk:'Комплектація будівельних об’єктів',dt:'Чим комплектуємо',more:'Та інші',more2:'Асортимент і наявність уточнюйте в менеджера',
-   prev:'Попередній напрям',next:'Наступний напрям',
+   prev:'Попередній напрям',next:'Наступний напрям',nx:'Далі:',lst:'Це останній напрям',
    sh:'Консультація менеджера',sp:'Напишіть у месенджер або залиште заявку. Уточнимо наявність, ціни, терміни й доставку на ваш об’єкт.',file:'Прикріпити специфікацію або фото',fileh:'PDF, Excel, Word, JPG, PNG · до 4 МБ',fsel:'Обрано файлів',fbig:'Файли завеликі: разом до 4 МБ і не більше 5 штук. Більші надішліть у месенджер.',
    or:'або залиште заявку',name:'Ім’я або компанія',ph:'Телефон',msg:'Що потрібно: позиції, обсяги, адреса (необов’язково)',send:'Отримати консультацію',
    hrs:'Відповідаємо в робочий час, Пн–Пт 09:00–18:00',err:'Вкажіть ім’я та телефон.',ok:'Дякуємо! Запит отримано, менеджер зв’яжеться з вами найближчим часом.',close:'Закрити'},
@@ -93,7 +93,7 @@ function __pzTail(done){var v=document.getElementById('view');
    note:'<b>This is a general, not a complete list</b> of categories and products. Ask a manager about range and availability: they will match items to your specification.',
    allc:'categories in the list',view:'View categories',cons:'Talk to a manager',
    dk:'Construction site supply',dt:'What we supply',more:'And more',more2:'Ask a manager about range and availability',
-   prev:'Previous',next:'Next',
+   prev:'Previous',next:'Next',nx:'Next:',lst:'This is the last group',
    sh:'Talk to a manager',sp:'Message us or leave a request. We’ll confirm availability, prices, lead times and delivery to your site.',file:'Attach a specification or photo',fileh:'PDF, Excel, Word, JPG, PNG · up to 4 MB',fsel:'Files selected',fbig:'Files are too large: up to 4 MB in total and no more than 5 files. Send larger ones via messenger.',
    or:'or leave a request',name:'Name or company',ph:'Phone',msg:'What you need: items, quantities, address (optional)',send:'Get a consultation',
    hrs:'We reply in working hours, Mon–Fri 09:00–18:00',err:'Enter your name and phone.',ok:'Thank you! Your request is received, a manager will contact you shortly.',close:'Close'}};
@@ -116,7 +116,8 @@ function __pzTail(done){var v=document.getElementById('view');
   return `<div class="km-dh"><div><span class="km-dk">${x.dk}</span><b id="km-t">${x.dt}</b></div><button type="button" class="km-x" data-kmx aria-label="${x.close}">✕</button></div>
 <div class="km-bd"><div class="km-mn"><p class="km-n km-n2"><i aria-hidden="true">i</i><span>${x.note}</span></p>
 <div class="km-nv"><div class="km-tbs" role="tablist">${tabs}</div><div class="km-ar"><span class="km-pg num"><b>1</b> / ${KM.length}</span><button type="button" data-kmd="-1" aria-label="${x.prev}"></button><button type="button" data-kmd="1" aria-label="${x.next}"></button></div></div>
-<div class="km-sl">${slides}</div></div>
+<div class="km-sl">${slides}</div>
+<div class="km-bn"><button type="button" class="km-bp" data-kmd="-1" data-kmb aria-label="${x.prev}"></button><span class="km-pg num"><b>1</b> / ${KM.length}</span><button type="button" class="km-bx" data-kmd="1" data-kmb><span>${x.nx} ${gn(KM[1])}</span></button></div></div>
 <div class="km-sd" id="km-cons" role="complementary"><b class="km-st">${x.sh}</b><p>${x.sp}</p><div class="km-ms">${ms}</div><span class="km-or">${x.or}</span><form class="km-f" novalidate aria-label="${x.sh}"><input name="name" required placeholder="${x.name}" aria-label="${x.name}" autocomplete="name"><input name="phone" type="tel" inputmode="tel" required placeholder="+380 (00) 000-00-00" aria-label="${x.ph}" autocomplete="tel"><textarea name="message" rows="2" placeholder="${x.msg}" aria-label="${x.msg}"></textarea><label class="km-file"><input type="file" name="files" multiple accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.jpg,.jpeg,.png"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5l-8.2 8.2a5.3 5.3 0 0 1-7.5-7.5l8.6-8.6a3.5 3.5 0 0 1 5 5l-8.6 8.6a1.8 1.8 0 0 1-2.5-2.5l7.9-7.9"/></svg><span><b>${x.file}</b><small class="km-fn">${x.fileh}</small></span></label><button class="btn" type="submit">${x.send}</button><p class="lf-err" role="alert" hidden></p></form><small class="km-hr">${x.hrs}</small></div></div>
 <div class="km-mb"><button type="button" class="btn" data-km-f>${x.cons}</button></div>`}
  const sl=()=>dlg.querySelector('.km-sl');
@@ -129,7 +130,7 @@ function __pzTail(done){var v=document.getElementById('view');
   document.documentElement.classList.add('km-lock');dlg.showModal();
   kmGo(+k||0,true);kmSpy();kmBar();if(form)kmForm()}
  function kmGo(k,inst){const s=sl();k=Math.max(0,Math.min(KM.length-1,k));s.scrollTo({left:k*s.clientWidth,behavior:inst?'auto':'smooth'});kmMark(k)}
- function kmMark(k){cur=k;dlg.querySelector('.km-pg b').textContent=k+1;
+ function kmMark(k){cur=k;dlg.querySelectorAll('.km-pg b').forEach(b=>b.textContent=k+1);const bx=dlg.querySelector('.km-bx span');if(bx)bx.textContent=k<KM.length-1?T().nx+' '+gn(KM[k+1]):T().lst;
   dlg.querySelectorAll('[data-kmd]').forEach(b=>b.disabled=(+b.dataset.kmd<0?k===0:k===KM.length-1));
   dlg.querySelectorAll('.km-tb').forEach(b=>{const on=+b.dataset.kmt===k;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-selected',on);if(on){const p=b.parentNode;p.scrollTo({left:b.offsetLeft-p.clientWidth/2+b.clientWidth/2,behavior:'smooth'})}}})}
  function kmSpy(){if(!dlg||!dlg.open)return;const s=sl(),k=Math.round(s.scrollLeft/Math.max(1,s.clientWidth));if(k!==cur||!dlg.querySelector('.km-tb.on'))kmMark(k)}
@@ -140,7 +141,7 @@ function __pzTail(done){var v=document.getElementById('view');
   const c=e.target.closest('[data-km]');if(c){e.preventDefault();kmOpen(c.dataset.km);return}
   if(e.target.closest('[data-km-c]')){e.preventDefault();kmOpen(0,true);return}
   if(dlg&&dlg.open){const t=e.target.closest('[data-kmt]');if(t){kmGo(+t.dataset.kmt);return}
-   const d=e.target.closest('[data-kmd]');if(d){kmGo(cur+ +d.dataset.kmd);return}
+   const d=e.target.closest('[data-kmd]');if(d){kmGo(cur+ +d.dataset.kmd);if(d.hasAttribute('data-kmb')){const bd=dlg.querySelector('.km-bd'),nv=dlg.querySelector('.km-nv');if(bd&&nv)bd.scrollTo({top:Math.max(0,nv.getBoundingClientRect().top-bd.getBoundingClientRect().top+bd.scrollTop-8),behavior:'smooth'})}return}
    if(e.target.closest('[data-km-f]')){kmForm();return}}});
  document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('.km-f');if(!f)return;e.preventDefault();const x=T(),d=new FormData(f),er=f.querySelector('.lf-err');
   const nm=String(d.get('name')||'').trim(),ph=String(d.get('phone')||'').trim();
