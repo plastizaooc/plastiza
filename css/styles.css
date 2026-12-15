@@ -169,16 +169,16 @@
 /* прев’ю на сторінці */
 .km-cr{display:grid;grid-template-columns:minmax(0,1fr) clamp(150px,13%,196px);grid-template-areas:"t a" "c .";gap:8px;align-items:stretch}
 .km-pv{grid-area:t}.km-cr .km-all{grid-area:a}.km-cn{grid-area:c}
-.km-pv{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 6*8px)/7);gap:8px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.km-pv{list-style:none;margin:0;padding:0;display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 6*8px)/7);gap:8px;overflow-x:auto;overscroll-behavior-x:contain;padding-bottom:22px;margin-bottom:-22px;scroll-snap-type:x mandatory;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .km-pv::-webkit-scrollbar{display:none}
 .km-pv:not(.km-e){-webkit-mask:linear-gradient(90deg,#000 calc(100% - 56px),rgba(0,0,0,.25));mask:linear-gradient(90deg,#000 calc(100% - 56px),rgba(0,0,0,.25))}
 .km-pv li{scroll-snap-align:start;display:flex}
 .km-pv .km-t span{font-size:11px;letter-spacing:0}
-.km-cr button.km-t{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding:10px 12px 12px;background:#fff;color:#12202E;cursor:pointer;transition:box-shadow .2s}
-.km-cr button.km-t:hover{box-shadow:inset 0 0 0 1.5px #12202E}
+.km-cr button.km-t{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;width:100%;height:100%;padding:10px 12px 12px;background:#fff;color:#12202E;cursor:pointer;overflow:hidden;transition:box-shadow .3s}
+.km-cr button.km-t:hover{box-shadow:0 10px 24px -14px rgba(20,30,60,.35)}
 .km-cr button.km-t:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.km-pv .km-t img{transition:transform .35s ease}
-.km-pv .km-t:hover img{transform:scale(1.05)}
+.km-pv .km-t img{transition:transform .4s cubic-bezier(.2,.7,.2,1)}
+.km-pv .km-t:hover img{transform:scale(1.07)}
 .km-cr .km-all{justify-content:space-between;gap:10px;background:var(--acc)!important;color:#fff!important}
 .km-all b{font:400 clamp(30px,3vw,44px)/1 Manrope,system-ui,sans-serif;letter-spacing:-.04em}
 .km-cr .km-all span{flex:1;margin-top:8px;color:#fff!important;font-weight:400;letter-spacing:.04em;line-height:1.3}
