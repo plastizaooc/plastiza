@@ -85,7 +85,7 @@ function __pzTail(done){var v=document.getElementById('view');
    allc:'категорій у переліку',view:'Переглянути категорії',cons:'Консультація менеджера',
    dk:'Комплектація будівельних об’єктів',dt:'Чим комплектуємо',more:'Та інші',more2:'Асортимент і наявність уточнюйте в менеджера',
    prev:'Попередній напрям',next:'Наступний напрям',
-   sh:'Консультація менеджера',sp:'Напишіть у месенджер або залиште номер. Уточнимо наявність, ціни, терміни й доставку на ваш об’єкт.',
+   sh:'Консультація менеджера',sp:'Напишіть у месенджер або залиште заявку. Уточнимо наявність, ціни, терміни й доставку на ваш об’єкт.',file:'Прикріпити файл',fileh:'Специфікація, кошторис або фото · PDF, Excel, Word, JPG, PNG · до 4 МБ',fsel:'Обрано файлів',fbig:'Файли завеликі: разом до 4 МБ і не більше 5 штук. Більші надішліть у месенджер.',
    or:'або залиште заявку',name:'Ім’я або компанія',ph:'Телефон',msg:'Що потрібно: позиції, обсяги, адреса (необов’язково)',send:'Отримати консультацію',
    hrs:'Відповідаємо в робочий час, Пн–Пт 09:00–18:00',err:'Вкажіть ім’я та телефон.',ok:'Дякуємо! Запит отримано, менеджер зв’яжеться з вами найближчим часом.',close:'Закрити'},
   en:{lab:'What we supply',h:'What we supply',cats:'categories',
@@ -94,7 +94,7 @@ function __pzTail(done){var v=document.getElementById('view');
    allc:'categories in the list',view:'View categories',cons:'Talk to a manager',
    dk:'Construction site supply',dt:'What we supply',more:'And more',more2:'Ask a manager about range and availability',
    prev:'Previous',next:'Next',
-   sh:'Talk to a manager',sp:'Message us or leave your number. We’ll confirm availability, prices, lead times and delivery to your site.',
+   sh:'Talk to a manager',sp:'Message us or leave a request. We’ll confirm availability, prices, lead times and delivery to your site.',file:'Attach a file',fileh:'Specification, estimate or photo · PDF, Excel, Word, JPG, PNG · up to 4 MB',fsel:'Files selected',fbig:'Files are too large: up to 4 MB in total and no more than 5 files. Send larger ones via messenger.',
    or:'or leave a request',name:'Name or company',ph:'Phone',msg:'What you need: items, quantities, address (optional)',send:'Get a consultation',
    hrs:'We reply in working hours, Mon–Fri 09:00–18:00',err:'Enter your name and phone.',ok:'Thank you! Your request is received, a manager will contact you shortly.',close:'Close'}};
  const T=()=>TX[U()?'uk':'en'],gn=g=>U()?g[0]:g[1],nm=it=>U()?it[0]:it[1];
@@ -110,15 +110,14 @@ function __pzTail(done){var v=document.getElementById('view');
  /* вікно-карусель */
  let dlg=null,cur=0;
  function kmBody(){const x=T();
-  const ms=(typeof MSGR!=='undefined'?MSGR:[]).map(m=>`<a class="km-m" href="${m[1]}" target="_blank" rel="noopener">${m[2]}<span>${m[0]}</span></a>`).join('');
+  const MC={WhatsApp:'#25D366',Telegram:'#229ED9',Viber:'#7360F2'},ms=(typeof MSGR!=='undefined'?MSGR:[]).map(m=>`<a class="km-m" href="${m[1]}" target="_blank" rel="noopener" style="--mc:${MC[m[0]]||'var(--acc)'}">${m[2]}<span>${m[0]}</span></a>`).join('');
   const tabs=KM.map((g,k)=>`<button type="button" class="km-tb" data-kmt="${k}" role="tab">${gn(g)}</button>`).join('');
   const slides=KM.map((g,k)=>`<div class="km-s" role="group" id="km-g${k}" data-kmg="${k}" aria-label="${gn(g)}, ${k+1} / ${KM.length}"><ul class="km-tl">${g[2].map(it=>`<li class="km-t">${img(it[2],nm(it),240)}<span>${nm(it)}</span></li>`).join('')}<li class="km-t km-mo"><button type="button" data-km-f><b>${x.more}</b><span>${x.more2}</span></button></li></ul></div>`).join('');
   return `<div class="km-dh"><div><span class="km-dk">${x.dk}</span><b id="km-t">${x.dt}</b></div><button type="button" class="km-x" data-kmx aria-label="${x.close}">✕</button></div>
 <div class="km-bd"><div class="km-mn"><p class="km-n km-n2"><i aria-hidden="true">i</i><span>${x.note}</span></p>
 <div class="km-nv"><div class="km-tbs" role="tablist">${tabs}</div><div class="km-ar"><span class="km-pg num"><b>1</b> / ${KM.length}</span><button type="button" data-kmd="-1" aria-label="${x.prev}"></button><button type="button" data-kmd="1" aria-label="${x.next}"></button></div></div>
 <div class="km-sl">${slides}</div></div>
-<div class="km-sd" id="km-cons" role="complementary"><b class="km-st">${x.sh}</b><p>${x.sp}</p><div class="km-ms">${ms}</div><a class="km-tel" href="tel:+380966821463">+380 (96) 682-14-63</a>
-<span class="km-or">${x.or}</span><form class="km-f" novalidate aria-label="${x.sh}"><input name="name" required placeholder="${x.name}" aria-label="${x.name}" autocomplete="name"><input name="phone" type="tel" inputmode="tel" required placeholder="+380 (00) 000-00-00" aria-label="${x.ph}" autocomplete="tel"><textarea name="message" rows="2" placeholder="${x.msg}" aria-label="${x.msg}"></textarea><button class="btn" type="submit">${x.send}</button><p class="lf-err" role="alert" hidden></p></form><small class="km-hr">${x.hrs}</small></div></div>
+<div class="km-sd" id="km-cons" role="complementary"><b class="km-st">${x.sh}</b><p>${x.sp}</p><div class="km-ms">${ms}</div><span class="km-or">${x.or}</span><form class="km-f" novalidate aria-label="${x.sh}"><input name="name" required placeholder="${x.name}" aria-label="${x.name}" autocomplete="name"><input name="phone" type="tel" inputmode="tel" required placeholder="+380 (00) 000-00-00" aria-label="${x.ph}" autocomplete="tel"><textarea name="message" rows="2" placeholder="${x.msg}" aria-label="${x.msg}"></textarea><label class="km-file"><input type="file" name="files" multiple accept=".pdf,.xls,.xlsx,.csv,.doc,.docx,.jpg,.jpeg,.png"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.5l-8.2 8.2a5.3 5.3 0 0 1-7.5-7.5l8.6-8.6a3.5 3.5 0 0 1 5 5l-8.6 8.6a1.8 1.8 0 0 1-2.5-2.5l7.9-7.9"/></svg><span><b>${x.file}</b><small class="km-fn">${x.fileh}</small></span></label><button class="btn" type="submit">${x.send}</button><p class="lf-err" role="alert" hidden></p></form><small class="km-hr">${x.hrs}</small></div></div>
 <div class="km-mb"><button type="button" class="btn" data-km-f>${x.cons}</button></div>`}
  const sl=()=>dlg.querySelector('.km-sl');
  function kmOpen(k,form){if(!dlg){dlg=document.createElement('dialog');dlg.className='km-dlg';dlg.setAttribute('aria-labelledby','km-t');document.body.appendChild(dlg);
@@ -145,9 +144,13 @@ function __pzTail(done){var v=document.getElementById('view');
    if(e.target.closest('[data-km-f]')){kmForm();return}}});
  document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('.km-f');if(!f)return;e.preventDefault();const x=T(),d=new FormData(f),er=f.querySelector('.lf-err');
   const nm=String(d.get('name')||'').trim(),ph=String(d.get('phone')||'').trim();
-  if(!nm||ph.replace(/\D/g,'').length<7){er.textContent=x.err;er.hidden=false;return}er.hidden=true;
+  if(!nm||ph.replace(/\D/g,'').length<7){er.textContent=x.err;er.hidden=false;return}
+  const fl=[...((f.querySelector('input[type=file]')||{}).files||[])];if(fl.length>5||fl.reduce((a,q)=>a+q.size,0)>4*1024*1024){er.textContent=x.fbig;er.hidden=false;return}er.hidden=true;
   pushLead({name:nm,phone:ph,message:String(d.get('message')||'').trim(),contact:'call',type:'callback',source:leadSource('site-supply-cats'),okText:x.ok});
   f.outerHTML=`<div class="km-ok" role="status"><i aria-hidden="true">✓</i><span>${x.ok}</span></div>`});
+ document.addEventListener('change',e=>{const i=e.target;if(!i.closest||!i.closest('.km-file'))return;const x=T(),fl=[...(i.files||[])],l=i.closest('.km-file'),fn=l.querySelector('.km-fn'),er=l.closest('form').querySelector('.lf-err');
+  const big=fl.length>5||fl.reduce((a,q)=>a+q.size,0)>4*1024*1024;l.classList.toggle('on',!!fl.length);l.classList.toggle('bad',big);
+  fn.textContent=fl.length?(fl.length===1?fl[0].name:x.fsel+': '+fl.length+' · '+fl.map(q=>q.name).join(', ')):x.fileh;if(big){er.textContent=x.fbig;er.hidden=false}else if(er.textContent===x.fbig)er.hidden=true});
  window.kmSec=kmSec;
  /* вставка на сторінку: блок — перед «Асортимент / Все для об’єкта…», кнопка вгорі — замість «Усі послуги» */
  const _soonKM=soon;soon=function(){let h=_soonKM.apply(this,arguments);if(String(R.a)==='2'){

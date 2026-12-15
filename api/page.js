@@ -22,6 +22,7 @@ function critCss(key) {
   const css = emit(CR_T); CRC.set(key, css); return css;
 }
 import { sql, hasDb } from './_db.js';
+import { KM_CRIT } from './_kmcrit.js';
 
 const INDEXING = process.env.SITE_INDEXING !== '0'; // індексацію відкрито 26.11.2026; SITE_INDEXING=0 — закрити
 const ORIGIN = () => (process.env.SITE_URL || 'https://plastiza.org').replace(/\/$/, '');
@@ -332,7 +333,7 @@ export async function GET(req) {
   const PH = preHtml(m.k, L, Z);
   /* зі заготовкою: у сторінці лише критичні стилі, повний CSS підвантажує завантажувач після першого показу */
   let SH2 = SH;
-  const CRIT = PH[0] ? critCss(m.k + '|' + L) + (m.k === 'srv2' ? 'html body #view .sp5-hd .sp5-b .btn.g[data-km]{display:inline-flex!important}' : '') : '';
+  const CRIT = PH[0] ? critCss(m.k + '|' + L) + (m.k === 'srv2' ? KM_CRIT : '') : '';
   if (CRIT) SH2 = SH.replace(/<link rel="stylesheet" href="(\/css\/styles\.css[^"]*)">/, (a, u) => '<style>' + CRIT + '</style><script>window.PZCSS=' + JSON.stringify(u) + '</script><noscript>' + a + '</noscript>');
   const html = SH2.replace('@LANG@', L)
     .replace('<!--@HEAD@-->', head(m, L, D, origin))
