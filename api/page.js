@@ -248,9 +248,9 @@ function sitemap(D, origin) {
 
 // Піксель Meta (Events Manager → набір даних «PLASTIZA сайт»). Порожній ID — піксель не завантажується, власна аналітика кліків працює.
 // META_CONSENT: 'nonua' — банер cookie лише поза Україною, 'all' — банер для всіх, 'none' — без банера. Код — js/track.js.
-const META_PIXEL_ID = '';
+const META_PIXEL_ID = '1454549069993594';
 const META_CONSENT = 'nonua';
-const TRACK_V = '202612142300';
+const TRACK_V = '202612151425';
 const H_HTML = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=300' };
 const J = (s) => JSON.stringify(s).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, (c) => '\\u' + c.charCodeAt(0).toString(16));
 
