@@ -85,7 +85,7 @@ function __pzTail(done){var v=document.getElementById('view');
    allc:'категорій у переліку',view:'Переглянути категорії',cons:'Консультація менеджера',
    dk:'Комплектація будівельних об’єктів',dt:'Чим комплектуємо',more:'Та інші',more2:'Асортимент і наявність уточнюйте в менеджера',
    prev:'Попередній напрям',next:'Наступний напрям',nx:'Далі:',lst:'Це останній напрям',
-   sh:'Консультація менеджера',sp:'Напишіть у месенджер або залиште заявку. Уточнимо наявність, ціни, терміни й доставку на ваш об’єкт.',file:'Прикріпити специфікацію або фото',fileh:'PDF, Excel, Word, JPG, PNG · до 4 МБ',fsel:'Обрано файлів',fbig:'Файли завеликі: разом до 4 МБ і не більше 5 штук. Більші надішліть у месенджер.',
+   sh:'Консультація менеджера',sp:'Напишіть у месенджер або залиште заявку. Уточнимо наявність, ціни, терміни й доставку на ваш об’єкт.',file:'Прикріпити специфікацію або фото',fileh:'PDF, Excel, Word, JPG, PNG · до\u00a04\u00a0МБ',fsel:'Обрано файлів',fbig:'Файли завеликі: разом до 4 МБ і не більше 5 штук. Більші надішліть у месенджер.',
    or:'або залиште заявку',name:'Ім’я або компанія',ph:'Телефон',msg:'Що потрібно: позиції, обсяги, адреса (необов’язково)',send:'Отримати консультацію',
    hrs:'Відповідаємо в робочий час, Пн–Пт 09:00–18:00',err:'Вкажіть ім’я та телефон.',ok:'Дякуємо! Запит отримано, менеджер зв’яжеться з вами найближчим часом.',close:'Закрити'},
   en:{lab:'What we supply',h:'What we supply',cats:'categories',
@@ -94,7 +94,7 @@ function __pzTail(done){var v=document.getElementById('view');
    allc:'categories in the list',view:'View categories',cons:'Talk to a manager',
    dk:'Construction site supply',dt:'What we supply',more:'And more',more2:'Ask a manager about range and availability',
    prev:'Previous',next:'Next',nx:'Next:',lst:'This is the last group',
-   sh:'Talk to a manager',sp:'Message us or leave a request. We’ll confirm availability, prices, lead times and delivery to your site.',file:'Attach a specification or photo',fileh:'PDF, Excel, Word, JPG, PNG · up to 4 MB',fsel:'Files selected',fbig:'Files are too large: up to 4 MB in total and no more than 5 files. Send larger ones via messenger.',
+   sh:'Talk to a manager',sp:'Message us or leave a request. We’ll confirm availability, prices, lead times and delivery to your site.',file:'Attach a specification or photo',fileh:'PDF, Excel, Word, JPG, PNG · up to\u00a04\u00a0MB',fsel:'Files selected',fbig:'Files are too large: up to 4 MB in total and no more than 5 files. Send larger ones via messenger.',
    or:'or leave a request',name:'Name or company',ph:'Phone',msg:'What you need: items, quantities, address (optional)',send:'Get a consultation',
    hrs:'We reply in working hours, Mon–Fri 09:00–18:00',err:'Enter your name and phone.',ok:'Thank you! Your request is received, a manager will contact you shortly.',close:'Close'}};
  const T=()=>TX[U()?'uk':'en'],gn=g=>U()?g[0]:g[1],nm=it=>U()?it[0]:it[1];
