@@ -119,8 +119,8 @@ function __pzTail(done){var v=document.getElementById('view');
   return `<div class="km-dh"><div><span class="km-dk">${x.dk}</span><b id="km-t">${x.dt}</b><p>${x.dsum}</p></div><button type="button" class="km-x" data-kmx aria-label="${x.close}">✕</button></div>
 <div class="km-tbs" role="tablist">${tabs}</div>
 <div class="km-bd"><div class="km-mn"><p class="km-n km-n2"><i aria-hidden="true">i</i><span>${x.note}</span></p>${groups}</div>
-<aside class="km-sd" id="km-cons"><b class="km-st">${x.sh}</b><p>${x.sp}</p><div class="km-ms">${ms}</div><a class="km-tel" href="tel:+380966821463">+380 (96) 682-14-63</a>
-<span class="km-or">${x.or}</span><form class="km-f" novalidate aria-label="${x.sh}"><input name="name" required placeholder="${x.name}" aria-label="${x.name}" autocomplete="name"><input name="phone" type="tel" inputmode="tel" required placeholder="+380 (00) 000-00-00" aria-label="${x.ph}" autocomplete="tel"><textarea name="message" rows="2" placeholder="${x.msg}" aria-label="${x.msg}"></textarea><button class="btn" type="submit">${x.send}</button><p class="lf-err" role="alert" hidden></p></form><small class="km-hr">${x.hrs}</small></aside></div>
+<div class="km-sd" id="km-cons" role="complementary"><b class="km-st">${x.sh}</b><p>${x.sp}</p><div class="km-ms">${ms}</div><a class="km-tel" href="tel:+380966821463">+380 (96) 682-14-63</a>
+<span class="km-or">${x.or}</span><form class="km-f" novalidate aria-label="${x.sh}"><input name="name" required placeholder="${x.name}" aria-label="${x.name}" autocomplete="name"><input name="phone" type="tel" inputmode="tel" required placeholder="+380 (00) 000-00-00" aria-label="${x.ph}" autocomplete="tel"><textarea name="message" rows="2" placeholder="${x.msg}" aria-label="${x.msg}"></textarea><button class="btn" type="submit">${x.send}</button><p class="lf-err" role="alert" hidden></p></form><small class="km-hr">${x.hrs}</small></div></div>
 <div class="km-mb"><button type="button" class="btn" data-km-f>${x.cons}</button></div>`}
  function kmOpen(k,form){if(!dlg){dlg=document.createElement('dialog');dlg.className='km-dlg';dlg.setAttribute('aria-labelledby','km-t');document.body.appendChild(dlg);
    dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-kmx]'))dlg.close()});
@@ -135,8 +135,9 @@ function __pzTail(done){var v=document.getElementById('view');
   const top=g.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-8;box.scrollTo({top,behavior:inst?'auto':'smooth'})}
  function kmSpy(){if(!dlg||!dlg.open)return;const box=kmBox(),bt=box.getBoundingClientRect().top+40;let a=0;
   dlg.querySelectorAll('.km-sg').forEach(s=>{if(s.getBoundingClientRect().top<=bt)a=+s.dataset.kmg});
+  const mb=dlg.querySelector('.km-mb'),sd=dlg.querySelector('#km-cons');if(mb&&sd)mb.classList.toggle('off',sd.getBoundingClientRect().top<innerHeight-90);
   dlg.querySelectorAll('.km-tb').forEach(b=>{const on=+b.dataset.kmt===a;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-selected',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})}})}
- function kmForm(){const sd=dlg.querySelector('#km-cons');if(innerWidth<=860){const bd=dlg.querySelector('.km-bd');bd.scrollTo({top:sd.offsetTop-8,behavior:'smooth'})}
+ function kmForm(){const sd=dlg.querySelector('#km-cons');if(innerWidth<=860){const bd=dlg.querySelector('.km-bd');bd.scrollTo({top:sd.getBoundingClientRect().top-bd.getBoundingClientRect().top+bd.scrollTop,behavior:'smooth'})}
   sd.classList.remove('km-hl');void sd.offsetWidth;sd.classList.add('km-hl');setTimeout(()=>{const i=sd.querySelector('input[name=name]');i&&i.focus({preventScroll:true})},innerWidth<=860?450:60)}
  document.addEventListener('click',e=>{if(!e.target.closest)return;
   const c=e.target.closest('[data-km]');if(c){e.preventDefault();kmOpen(c.dataset.km);return}

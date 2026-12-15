@@ -166,7 +166,7 @@
 .km-c{all:unset;box-sizing:border-box;position:relative;display:flex;flex-direction:column;gap:14px;width:100%;height:100%;padding:12px 12px 18px;border-radius:20px;background:var(--surf2,#fff);border:1px solid var(--hair);cursor:pointer;transition:border-color .25s,transform .25s,box-shadow .25s}
 .km-c:hover{border-color:color-mix(in srgb,var(--ink) 28%,transparent);transform:translateY(-2px);box-shadow:0 18px 40px -24px rgba(18,32,46,.35)}
 .km-c:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.km-cl{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.km-cl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .km-cl i{display:block;aspect-ratio:1;border-radius:12px;background:#fff;overflow:hidden;box-shadow:inset 0 0 0 1px var(--hair)}
 .km-cl img{display:block;width:100%;height:100%;object-fit:contain;transition:transform .4s ease}
 .km-c:hover .km-cl img{transform:scale(1.05)}
@@ -185,7 +185,7 @@
 .km-b{display:flex;gap:10px;flex-wrap:wrap}
 .km-b .btn{min-height:48px;padding:0 24px;white-space:nowrap}
 @media (max-width:1000px){.km-g{grid-template-columns:repeat(2,minmax(0,1fr))}.km-ft{grid-template-columns:1fr}}
-@media (max-width:560px){.km-g{gap:8px}.km-c{padding:8px 8px 12px;gap:10px;border-radius:16px}.km-cl{gap:4px}.km-cl i{border-radius:9px}
+@media (max-width:560px){.km-g{gap:8px}.km-c{padding:8px 8px 12px;gap:10px;border-radius:16px}.km-cl{grid-template-columns:1fr 1fr;gap:4px}.km-cl i{border-radius:9px}
  .km-ci{padding:0 4px;grid-template-columns:1fr}.km-cn{display:none}.km-ct{font-size:14px}.km-cc{font-size:10px;letter-spacing:.06em}.km-ca{display:none}
  .km-ft{padding:16px}.km-b{flex-direction:column}.km-b .btn{width:100%;justify-content:center}}
 /* кнопка «Переглянути категорії» у першому екрані видима й на мобільному */
@@ -203,6 +203,7 @@ dialog.km-dlg[open]{display:flex;flex-direction:column}
 .km-x:hover{border-color:var(--ink)}
 .km-tbs{flex:none;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:0 24px 14px;border-bottom:1px solid var(--hair)}
 .km-tbs::-webkit-scrollbar{display:none}
+.km-tbs{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 48px),transparent)}
 .km-tb{all:unset;flex:none;padding:9px 14px;border-radius:99px;border:1px solid var(--line);font:600 13px/1.2 Manrope,system-ui,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap;transition:background .2s,color .2s,border-color .2s}
 .km-tb:hover{border-color:var(--ink)}
 .km-tb.on{background:var(--ink);border-color:var(--ink);color:var(--surf2,#fff)}
@@ -255,6 +256,7 @@ dialog.km-dlg[open]{display:flex;flex-direction:column}
  .km-tl{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.km-tl li{font-size:12px}
  .km-mb{display:block;position:absolute;left:0;right:0;bottom:0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));background:var(--surf2,#fff);border-top:1px solid var(--hair)}
  .km-mb .btn{width:100%;min-height:50px;justify-content:center}
+ .km-mb.off{display:none}
  dialog.km-dlg[open]{position:fixed}
 }
 /*KM-END*/

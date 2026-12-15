@@ -332,7 +332,7 @@ export async function GET(req) {
   const PH = preHtml(m.k, L, Z);
   /* зі заготовкою: у сторінці лише критичні стилі, повний CSS підвантажує завантажувач після першого показу */
   let SH2 = SH;
-  const CRIT = PH[0] ? critCss(m.k + '|' + L) : '';
+  const CRIT = PH[0] ? critCss(m.k + '|' + L) + (m.k === 'srv2' ? 'html body #view .sp5-hd .sp5-b .btn.g[data-km]{display:inline-flex!important}' : '') : '';
   if (CRIT) SH2 = SH.replace(/<link rel="stylesheet" href="(\/css\/styles\.css[^"]*)">/, (a, u) => '<style>' + CRIT + '</style><script>window.PZCSS=' + JSON.stringify(u) + '</script><noscript>' + a + '</noscript>');
   const html = SH2.replace('@LANG@', L)
     .replace('<!--@HEAD@-->', head(m, L, D, origin))
