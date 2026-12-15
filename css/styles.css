@@ -201,7 +201,7 @@
 .km-b .btn{min-height:48px;padding:0 24px;white-space:nowrap}
 @media (max-width:1100px){.km-pv{grid-auto-columns:calc((100% - 3*8px)/4)}.km-bar i{width:var(--kw,27%)}.km-ft{grid-template-columns:1fr}}
 @media (max-width:560px){.km-cr{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "c" "a"}.km-pv{gap:6px;grid-auto-columns:41%;margin-right:calc(-1*clamp(16px,4vw,56px));padding-right:clamp(16px,4vw,56px);scroll-padding-right:clamp(16px,4vw,56px)}.km-bar i{width:var(--kw,16%)}.km-cr button.km-t,.km-t{padding:8px 8px 10px}.km-t span,.km-pv .km-t span{font-size:10px;letter-spacing:0}
- .km-cr .km-all{flex-direction:row;align-items:center;padding:12px 12px 12px 16px}.km-cr .km-all span{margin:0;font-size:11px}.km-all b{font-size:30px}.km-cn{margin:2px 0 6px}
+ .km-cr button.km-all{flex-direction:row;align-items:center;gap:12px;padding:12px 12px 12px 16px}.km-cr .km-all span{margin:0;font-size:11px;line-height:1.25}.km-all b{font-size:30px}.km-cn{margin:2px 0 6px}
  .km-ft{padding:16px}.km-b{flex-direction:column}.km-b .btn{width:100%;justify-content:center}}
 /* кнопка «Переглянути категорії» у першому екрані видима й на мобільному */
 html body #view .sp5-hd .sp5-b .btn.g[data-km]{display:inline-flex!important}
