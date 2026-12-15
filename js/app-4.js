@@ -64,85 +64,84 @@ function __pzTail(done){var v=document.getElementById('view');
 })();
 /*BOOT-END*/
 /*KM-START*/
-/* 16.12 — сторінка «Комплектація будівельних об’єктів»: секція «Чим комплектуємо» (категорії з фото),
-   кнопка «Переглянути категорії» вгорі й посередині, вікно з категоріями + консультація менеджера (месенджери й форма) */
+/* 16.12 — сторінка «Комплектація будівельних об’єктів»: блок «Чим комплектуємо» з прев’ю категорій,
+   кнопка «Переглянути категорії» вгорі й посередині, вікно-карусель категорій (5 слайдів, підписані фото)
+   + консультація менеджера (месенджери й форма) */
 (function(){
  const U=()=>lang==='uk',IMG='/assets/img/supply/';
  const n2=i=>String(i).padStart(2,'0');
- /* [назва uk, назва en, [[uk,en],...]]; фото: група 0 — власні вироби (p-*.webp), далі NN.webp за порядком */
+ /* [назва uk, назва en, [[uk, en, № фото NN.webp], ...]] — порядок як у каруселі Instagram */
  const KM=[
-  ['Фіксатори та опалубка','Rebar spacers & formwork',[['Настил','Deck spacer'],['Стійка','Chair spacer'],['Зірочка','Wheel spacer'],['Защіпка','Clip spacer'],['Засувка','Slide spacer'],['Конус','Cone'],['Корок-ялинка','Fir-tree plug'],['Корок','Plug'],['Труба','Spacer tube']]],
-  ['Електроінструменти','Power tools',[['Шуруповерти','Cordless drivers'],['Лобзики','Jigsaws'],['Болгарки','Angle grinders'],['Гайковерти','Impact wrenches'],['Фрезери','Routers'],['Пили торцювальні','Mitre saws'],['Міксери','Paddle mixers'],['Рубанки','Planers'],['Перфоратори','Rotary hammers'],['Відбійні молотки','Demolition hammers'],['Штроборізи','Wall chasers'],['Фени','Heat guns'],['Шліфмашини','Sanders'],['Пили дискові','Circular saws'],['Дрилі','Drills']]],
-  ['Витратні матеріали','Consumables',[['Коронки алмазні','Diamond core bits'],['Диски алмазні','Diamond blades'],['Круги відрізні','Cut-off wheels'],['Диски пиляльні','Saw blades'],['Біти','Screwdriver bits'],['Піна й герметики','Foam & sealants'],['Щітки дротяні','Wire brushes'],['Свердла по металу','Metal drill bits'],['Полотна для пилок','Saw blades for jigsaws'],['Зубила','Chisels'],['Заклепки','Rivets'],['Малярні стрічки','Masking tape'],['Електроди і дріт','Electrodes & wire'],['Монтажні пістолети','Foam & sealant guns'],['Бури SDS','SDS drill bits']]],
-  ['Будівельне обладнання','Construction equipment',[['Віброрейки','Vibrating screeds'],['Глибинні вібратори','Poker vibrators'],['Затирочні машини','Power trowels'],['Швонарізчики','Floor saws'],['Алмазне буріння','Diamond core drills'],['Каменерізи','Stone saws'],['Теплові гармати','Space heaters'],['Віброплити','Plate compactors'],['Бензорізи','Petrol cut-off saws'],['Талі й лебідки','Hoists & winches'],['Генератори','Generators'],['Плиткорізи','Tile cutters'],['Напівавтомати','MIG welders'],['Зварювальні інвертори','Welding inverters'],['Бетонозмішувачі','Concrete mixers']]],
-  ['Ручний інструмент і вимірювання','Hand tools & measuring',[['Далекоміри','Laser distance meters'],['Рівні','Spirit levels'],['Рулетки','Tape measures'],['Детектори проводки','Wire detectors'],['Молотки','Hammers'],['Ломи й цвяходери','Crowbars & nail pullers'],['Будівельні ножі','Utility knives'],['Оптичні нівеліри','Optical levels'],['Мультиметри','Multimeters'],['Струбцини','Clamps'],['Ножівки','Hand saws'],['Викрутки','Screwdrivers'],['Плоскогубці','Pliers'],['Гайкові ключі','Spanners'],['Лазерні нівеліри','Laser levels']]],
-  ['Інвентар, техніка та захист','Site equipment & PPE',[['Вишки-тури','Mobile scaffold towers'],['Тачки','Wheelbarrows'],['Лопати','Shovels'],['Насоси й мотопомпи','Pumps & water pumps'],['Подовжувачі','Extension cords'],['Компресори','Compressors'],['Респіратори','Respirators'],['Стрем’янки','Step ladders'],['Будівельні пилососи','Construction vacuums'],['Спецодяг','Workwear'],['Захисні окуляри','Safety glasses'],['Пневмоінструмент','Air tools'],['Робочі рукавички','Work gloves'],['Каски','Hard hats'],['Драбини','Ladders']]]];
- const PIMG=['nastyl','stiyka','zirochka','zashchipka','zasuvka','konus','korok-yalynka','korok','truba'];
- const src=(g,i)=>g?IMG+n2((g-1)*15+i)+'.webp':IMG+'p-'+PIMG[i]+'.webp';
- const nCat=KM.reduce((a,g,i)=>a+(i?g[2].length:0),0);
- const TX={uk:{lab:'Що постачаємо',h:'Чим комплектуємо<br>ваш об’єкт',cnt:'напрямів',
-   lead:'Постачаємо будь-які будівельні матеріали, інструмент і обладнання — напряму від виробників і зі складів перевірених партнерів. Нижче — основні напрями, з якими працюємо найчастіше.',
-   note:'<b>Це не вичерпний перелік.</b> На фото — лише частина категорій і товарів, які ми постачаємо. Наявність, асортимент і ціни уточнюйте в менеджера: він підбере позиції під вашу специфікацію й проконсультує.',
-   view:'Переглянути категорії',cons:'Консультація менеджера',own:'Власне виробництво',cats:'категорій',items:'виробів',
-   dk:'Комплектація будівельних об’єктів',dt:'Чим комплектуємо',dsum:`${KM.length} напрямів · ${nCat}+ категорій · і багато іншого під вашу специфікацію`,
-   more:'Та інші позиції',more2:'Запитайте менеджера',cat:'Каталог фіксаторів',
-   sh:'Консультація менеджера',sp:'Напишіть у месенджер або залиште номер — уточнимо наявність, ціни, терміни й доставку на ваш об’єкт.',
+  ['Електроінструменти','Power tools',[['Дрилі','Drills',14],['Перфоратори','Rotary hammers',8],['Шуруповерти','Cordless drivers',0],['Лобзики','Jigsaws',1],['Болгарки','Angle grinders',2],['Гайковерти','Impact wrenches',3],['Відбійні молотки','Demolition hammers',9],['Пили дискові','Circular saws',13],['Пили торцювальні','Mitre saws',5],['Шліфмашини','Sanders',12],['Рубанки','Planers',7],['Штроборізи','Wall chasers',10],['Фрезери','Routers',4],['Фени','Heat guns',11],['Міксери','Paddle mixers',6]]],
+  ['Витратні матеріали','Consumables',[['Бури SDS','SDS drill bits',29],['Свердла по металу','Metal drill bits',22],['Коронки алмазні','Diamond core bits',15],['Диски алмазні','Diamond blades',16],['Круги відрізні','Cut-off wheels',17],['Диски пиляльні','Saw blades',18],['Полотна для пилок','Jigsaw blades',23],['Біти','Screwdriver bits',19],['Піна й герметики','Foam & sealants',20],['Малярні стрічки','Masking tape',26],['Монтажні пістолети','Foam & sealant guns',28],['Електроди і дріт','Electrodes & wire',27],['Заклепки','Rivets',25],['Щітки дротяні','Wire brushes',21],['Зубила','Chisels',24]]],
+  ['Будівельне обладнання','Construction equipment',[['Бетонозмішувачі','Concrete mixers',44],['Віброплити','Plate compactors',37],['Віброрейки','Vibrating screeds',30],['Глибинні вібратори','Poker vibrators',31],['Затирочні машини','Power trowels',32],['Швонарізчики','Floor saws',33],['Бензорізи','Petrol cut-off saws',38],['Алмазне буріння','Diamond core drills',34],['Каменерізи','Stone saws',35],['Плиткорізи','Tile cutters',41],['Зварювальні інвертори','Welding inverters',43],['Напівавтомати','MIG welders',42],['Генератори','Generators',40],['Теплові гармати','Space heaters',36],['Талі й лебідки','Hoists & winches',39]]],
+  ['Ручний інструмент і вимірювання','Hand tools & measuring',[['Лазерні нівеліри','Laser levels',59],['Оптичні нівеліри','Optical levels',52],['Далекоміри','Laser distance meters',45],['Рівні','Spirit levels',46],['Рулетки','Tape measures',47],['Детектори проводки','Wire detectors',48],['Мультиметри','Multimeters',53],['Молотки','Hammers',49],['Ломи й цвяходери','Crowbars & nail pullers',50],['Викрутки','Screwdrivers',56],['Гайкові ключі','Spanners',58],['Плоскогубці','Pliers',57],['Ножівки','Hand saws',55],['Будівельні ножі','Utility knives',51],['Струбцини','Clamps',54]]],
+  ['Інвентар, техніка та захист','Site equipment & PPE',[['Драбини','Ladders',74],['Стрем’янки','Step ladders',67],['Вишки-тури','Scaffold towers',60],['Тачки','Wheelbarrows',61],['Лопати','Shovels',62],['Насоси й мотопомпи','Pumps & water pumps',63],['Будівельні пилососи','Construction vacuums',68],['Подовжувачі','Extension cords',64],['Компресори','Compressors',65],['Пневмоінструмент','Air tools',71],['Каски','Hard hats',73],['Робочі рукавички','Work gloves',72],['Захисні окуляри','Safety glasses',70],['Респіратори','Respirators',66],['Спецодяг','Workwear',69]]]];
+ const nCat=KM.reduce((a,g)=>a+g[2].length,0);
+ const PICK=[[0,1],[0,4],[1,3],[1,8],[2,0],[2,12],[3,0]];
+ const TX={uk:{lab:'Що постачаємо',h:'Чим комплектуємо',cats:'категорій',
+   lead:'Постачаємо будь-які будівельні матеріали, інструмент і обладнання напряму від виробників. Доставляємо по Україні та за кордон.',
+   note:'<b>Це узагальнений, не вичерпний перелік</b> категорій і товарів. Асортимент і наявність уточнюйте в менеджера: він підбере позиції під вашу специфікацію.',
+   allc:'категорій у переліку',view:'Переглянути категорії',cons:'Консультація менеджера',
+   dk:'Комплектація будівельних об’єктів',dt:'Чим комплектуємо',more:'Та інші',more2:'Асортимент і наявність уточнюйте в менеджера',
+   prev:'Попередній напрям',next:'Наступний напрям',
+   sh:'Консультація менеджера',sp:'Напишіть у месенджер або залиште номер. Уточнимо наявність, ціни, терміни й доставку на ваш об’єкт.',
    or:'або залиште заявку',name:'Ім’я або компанія',ph:'Телефон',msg:'Що потрібно: позиції, обсяги, адреса (необов’язково)',send:'Отримати консультацію',
-   hrs:'Відповідаємо в робочий час, Пн–Пт 09:00–18:00',err:'Вкажіть ім’я та телефон.',ok:'Дякуємо! Запит отримано — менеджер зв’яжеться з вами найближчим часом.',close:'Закрити',toc:'Перейти до консультації'},
-  en:{lab:'What we supply',h:'What we supply<br>for your site',cnt:'areas',
-   lead:'We supply any building materials, tools and equipment — directly from manufacturers and from trusted partners’ warehouses. Below are the areas we work with most often.',
-   note:'<b>This is not a complete list.</b> The photos show only part of the categories and products we supply. Ask a manager about availability, range and prices: they will match items to your specification and advise you.',
-   view:'View categories',cons:'Talk to a manager',own:'Our own production',cats:'categories',items:'products',
-   dk:'Construction site supply',dt:'What we supply',dsum:`${KM.length} areas · ${nCat}+ categories · and much more to your specification`,
-   more:'And much more',more2:'Ask a manager',cat:'Spacer catalogue',
-   sh:'Talk to a manager',sp:'Message us or leave your number — we’ll confirm availability, prices, lead times and delivery to your site.',
+   hrs:'Відповідаємо в робочий час, Пн–Пт 09:00–18:00',err:'Вкажіть ім’я та телефон.',ok:'Дякуємо! Запит отримано, менеджер зв’яжеться з вами найближчим часом.',close:'Закрити'},
+  en:{lab:'What we supply',h:'What we supply',cats:'categories',
+   lead:'We supply any building materials, tools and equipment directly from manufacturers. Delivery across Ukraine and abroad.',
+   note:'<b>This is a general, not a complete list</b> of categories and products. Ask a manager about range and availability: they will match items to your specification.',
+   allc:'categories in the list',view:'View categories',cons:'Talk to a manager',
+   dk:'Construction site supply',dt:'What we supply',more:'And more',more2:'Ask a manager about range and availability',
+   prev:'Previous',next:'Next',
+   sh:'Talk to a manager',sp:'Message us or leave your number. We’ll confirm availability, prices, lead times and delivery to your site.',
    or:'or leave a request',name:'Name or company',ph:'Phone',msg:'What you need: items, quantities, address (optional)',send:'Get a consultation',
-   hrs:'We reply in working hours, Mon–Fri 09:00–18:00',err:'Enter your name and phone.',ok:'Thank you! Your request is received — a manager will contact you shortly.',close:'Close',toc:'Go to consultation'}};
- const T=()=>TX[U()?'uk':'en'],gn=g=>U()?g[0]:g[1];
- const img=(g,i,alt,w)=>`<img src="${src(g,i)}" alt="${alt}" width="${w}" height="${w}" loading="lazy" decoding="async">`;
+   hrs:'We reply in working hours, Mon–Fri 09:00–18:00',err:'Enter your name and phone.',ok:'Thank you! Your request is received, a manager will contact you shortly.',close:'Close'}};
+ const T=()=>TX[U()?'uk':'en'],gn=g=>U()?g[0]:g[1],nm=it=>U()?it[0]:it[1];
+ const img=(n,alt,w)=>`<img src="${IMG+n2(n)}.webp" alt="${alt}" width="${w}" height="${w}" loading="lazy" decoding="async">`;
 
- /* секція посередині сторінки */
+ /* блок посередині сторінки */
  function kmSec(){const x=T();
-  return `<section class="km" id="km"><div class="s5-top"><div>${secLab(x.lab)}<h2 class="s5-h">${x.h}</h2></div><div class="s5-tr"><span class="s5-cnt"><b class="num">${n2(KM.length)}</b>${x.cnt}</span></div></div>
+  return `<section class="km" id="km"><div class="s5-top"><div>${secLab(x.lab)}<h2 class="s5-h">${x.h}</h2></div><div class="s5-tr"><span class="s5-cnt"><b class="num">${nCat}+</b>${x.cats}</span></div></div>
 <p class="sr2-l">${x.lead}</p>
-<ul class="km-g">${KM.map((g,k)=>{const its=g[2],pick=k?[0,8,2,14]:[2,0,5,6];
-   return `<li><button type="button" class="km-c" data-km="${k}"><span class="km-cl" aria-hidden="true">${[0,1,2,3].map(j=>{const i=pick[j];return `<i>${img(k,i,'',120)}</i>`}).join('')}</span><span class="km-ci"><span class="km-cn num">${n2(k+1)}</span><span class="km-ct">${gn(g)}</span><span class="km-cc">${k?its.length+' '+x.cats:x.own}</span></span><em class="km-ca" aria-hidden="true"></em></button></li>`}).join('')}</ul>
+<ul class="km-pv">${PICK.map(([g,i])=>{const it=KM[g][2][i];return `<li><button type="button" class="km-t" data-km="${g}">${img(it[2],'',160)}<span>${nm(it)}</span></button></li>`}).join('')}<li><button type="button" class="km-t km-all" data-km="0"><b class="num">${nCat}+</b><span>${x.allc}</span><em aria-hidden="true"></em></button></li></ul>
 <div class="km-ft"><p class="km-n"><i aria-hidden="true">i</i><span>${x.note}</span></p><div class="km-b"><button type="button" class="btn" data-km="0">${x.view}</button><button type="button" class="btn g" data-km-c>${x.cons}</button></div></div></section>`}
 
- /* вікно */
- let dlg=null;
- function kmBody(){const x=T(),u=U();
+ /* вікно-карусель */
+ let dlg=null,cur=0;
+ function kmBody(){const x=T();
   const ms=(typeof MSGR!=='undefined'?MSGR:[]).map(m=>`<a class="km-m" href="${m[1]}" target="_blank" rel="noopener">${m[2]}<span>${m[0]}</span></a>`).join('');
-  const tabs=KM.map((g,k)=>`<button type="button" class="km-tb" data-kmt="${k}">${gn(g)}</button>`).join('');
-  const groups=KM.map((g,k)=>`<section class="km-sg" id="km-g${k}" data-kmg="${k}"><div class="km-sh"><h3><span class="num">${n2(k+1)}</span>${gn(g)}</h3>${k?`<span>${g[2].length} ${x.cats}</span>`:`<button type="button" class="km-lk" data-kmx data-go="catalog">${x.cat} →</button>`}</div>
-<ul class="km-tl">${g[2].map((it,i)=>`<li>${img(k,i,u?it[0]:it[1],240)}<span>${u?it[0]:it[1]}</span></li>`).join('')}${k?`<li class="km-mo"><button type="button" data-km-f><b>+</b><span>${x.more}</span><small>${x.more2}</small></button></li>`:''}</ul></section>`).join('');
-  return `<div class="km-dh"><div><span class="km-dk">${x.dk}</span><b id="km-t">${x.dt}</b><p>${x.dsum}</p></div><button type="button" class="km-x" data-kmx aria-label="${x.close}">✕</button></div>
-<div class="km-tbs" role="tablist">${tabs}</div>
-<div class="km-bd"><div class="km-mn"><p class="km-n km-n2"><i aria-hidden="true">i</i><span>${x.note}</span></p>${groups}</div>
+  const tabs=KM.map((g,k)=>`<button type="button" class="km-tb" data-kmt="${k}" role="tab">${gn(g)}</button>`).join('');
+  const slides=KM.map((g,k)=>`<section class="km-s" id="km-g${k}" data-kmg="${k}" aria-label="${gn(g)}, ${k+1} / ${KM.length}"><ul class="km-tl">${g[2].map(it=>`<li class="km-t">${img(it[2],nm(it),240)}<span>${nm(it)}</span></li>`).join('')}<li class="km-t km-mo"><button type="button" data-km-f><b>${x.more}</b><span>${x.more2}</span></button></li></ul></section>`).join('');
+  return `<div class="km-dh"><div><span class="km-dk">${x.dk}</span><b id="km-t">${x.dt}</b></div><button type="button" class="km-x" data-kmx aria-label="${x.close}">✕</button></div>
+<div class="km-bd"><div class="km-mn"><p class="km-n km-n2"><i aria-hidden="true">i</i><span>${x.note}</span></p>
+<div class="km-nv"><div class="km-tbs" role="tablist">${tabs}</div><div class="km-ar"><span class="km-pg num"><b>1</b> / ${KM.length}</span><button type="button" data-kmd="-1" aria-label="${x.prev}"></button><button type="button" data-kmd="1" aria-label="${x.next}"></button></div></div>
+<div class="km-sl">${slides}</div></div>
 <div class="km-sd" id="km-cons" role="complementary"><b class="km-st">${x.sh}</b><p>${x.sp}</p><div class="km-ms">${ms}</div><a class="km-tel" href="tel:+380966821463">+380 (96) 682-14-63</a>
 <span class="km-or">${x.or}</span><form class="km-f" novalidate aria-label="${x.sh}"><input name="name" required placeholder="${x.name}" aria-label="${x.name}" autocomplete="name"><input name="phone" type="tel" inputmode="tel" required placeholder="+380 (00) 000-00-00" aria-label="${x.ph}" autocomplete="tel"><textarea name="message" rows="2" placeholder="${x.msg}" aria-label="${x.msg}"></textarea><button class="btn" type="submit">${x.send}</button><p class="lf-err" role="alert" hidden></p></form><small class="km-hr">${x.hrs}</small></div></div>
 <div class="km-mb"><button type="button" class="btn" data-km-f>${x.cons}</button></div>`}
+ const sl=()=>dlg.querySelector('.km-sl');
  function kmOpen(k,form){if(!dlg){dlg=document.createElement('dialog');dlg.className='km-dlg';dlg.setAttribute('aria-labelledby','km-t');document.body.appendChild(dlg);
    dlg.addEventListener('click',e=>{if(e.target===dlg||e.target.closest('[data-kmx]'))dlg.close()});
-   dlg.addEventListener('close',()=>document.documentElement.classList.remove('km-lock'))}
-  dlg.innerHTML=kmBody();const mn=dlg.querySelector('.km-mn');
-  mn.addEventListener('scroll',kmSpy,{passive:true});dlg.querySelector('.km-bd').addEventListener('scroll',kmSpy,{passive:true});
+   dlg.addEventListener('close',()=>document.documentElement.classList.remove('km-lock'));
+   dlg.addEventListener('keydown',e=>{if((e.key==='ArrowRight'||e.key==='ArrowLeft')&&!e.target.closest('input,textarea')){e.preventDefault();kmGo(cur+(e.key==='ArrowRight'?1:-1))}})}
+  dlg.innerHTML=kmBody();
+  sl().addEventListener('scroll',kmSpy,{passive:true});dlg.querySelector('.km-bd').addEventListener('scroll',kmBar,{passive:true});
   document.documentElement.classList.add('km-lock');dlg.showModal();
-  if(form)kmForm();else kmGo(+k||0,true);kmSpy()}
- const kmBox=()=>{const mn=dlg.querySelector('.km-mn');return mn.scrollHeight>mn.clientHeight+2?mn:dlg.querySelector('.km-bd')};
- function kmGo(k,inst){const box=kmBox(),g=dlg.querySelector('#km-g'+k);if(!g)return;
-  if(k===0){box.scrollTo({top:0,behavior:inst?'auto':'smooth'});return}
-  const top=g.getBoundingClientRect().top-box.getBoundingClientRect().top+box.scrollTop-8;box.scrollTo({top,behavior:inst?'auto':'smooth'})}
- function kmSpy(){if(!dlg||!dlg.open)return;const box=kmBox(),bt=box.getBoundingClientRect().top+40;let a=0;
-  dlg.querySelectorAll('.km-sg').forEach(s=>{if(s.getBoundingClientRect().top<=bt)a=+s.dataset.kmg});
-  const mb=dlg.querySelector('.km-mb'),sd=dlg.querySelector('#km-cons');if(mb&&sd)mb.classList.toggle('off',sd.getBoundingClientRect().top<innerHeight-90);
-  dlg.querySelectorAll('.km-tb').forEach(b=>{const on=+b.dataset.kmt===a;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-selected',on);if(on)b.scrollIntoView({block:'nearest',inline:'nearest'})}})}
+  kmGo(+k||0,true);kmSpy();kmBar();if(form)kmForm()}
+ function kmGo(k,inst){const s=sl();k=Math.max(0,Math.min(KM.length-1,k));s.scrollTo({left:k*s.clientWidth,behavior:inst?'auto':'smooth'});kmMark(k)}
+ function kmMark(k){cur=k;dlg.querySelector('.km-pg b').textContent=k+1;
+  dlg.querySelectorAll('[data-kmd]').forEach(b=>b.disabled=(+b.dataset.kmd<0?k===0:k===KM.length-1));
+  dlg.querySelectorAll('.km-tb').forEach(b=>{const on=+b.dataset.kmt===k;if(b.classList.contains('on')!==on){b.classList.toggle('on',on);b.setAttribute('aria-selected',on);if(on){const p=b.parentNode;p.scrollTo({left:b.offsetLeft-p.clientWidth/2+b.clientWidth/2,behavior:'smooth'})}}})}
+ function kmSpy(){if(!dlg||!dlg.open)return;const s=sl(),k=Math.round(s.scrollLeft/Math.max(1,s.clientWidth));if(k!==cur||!dlg.querySelector('.km-tb.on'))kmMark(k)}
+ function kmBar(){if(!dlg||!dlg.open)return;const mb=dlg.querySelector('.km-mb'),sd=dlg.querySelector('#km-cons');if(mb&&sd)mb.classList.toggle('off',sd.getBoundingClientRect().top<innerHeight-90)}
  function kmForm(){const sd=dlg.querySelector('#km-cons');if(innerWidth<=860){const bd=dlg.querySelector('.km-bd');bd.scrollTo({top:sd.getBoundingClientRect().top-bd.getBoundingClientRect().top+bd.scrollTop,behavior:'smooth'})}
   sd.classList.remove('km-hl');void sd.offsetWidth;sd.classList.add('km-hl');setTimeout(()=>{const i=sd.querySelector('input[name=name]');i&&i.focus({preventScroll:true})},innerWidth<=860?450:60)}
  document.addEventListener('click',e=>{if(!e.target.closest)return;
   const c=e.target.closest('[data-km]');if(c){e.preventDefault();kmOpen(c.dataset.km);return}
   if(e.target.closest('[data-km-c]')){e.preventDefault();kmOpen(0,true);return}
   if(dlg&&dlg.open){const t=e.target.closest('[data-kmt]');if(t){kmGo(+t.dataset.kmt);return}
+   const d=e.target.closest('[data-kmd]');if(d){kmGo(cur+ +d.dataset.kmd);return}
    if(e.target.closest('[data-km-f]')){kmForm();return}}});
  document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('.km-f');if(!f)return;e.preventDefault();const x=T(),d=new FormData(f),er=f.querySelector('.lf-err');
   const nm=String(d.get('name')||'').trim(),ph=String(d.get('phone')||'').trim();
@@ -150,7 +149,7 @@ function __pzTail(done){var v=document.getElementById('view');
   pushLead({name:nm,phone:ph,message:String(d.get('message')||'').trim(),contact:'call',type:'callback',source:leadSource('site-supply-cats'),okText:x.ok});
   f.outerHTML=`<div class="km-ok" role="status"><i aria-hidden="true">✓</i><span>${x.ok}</span></div>`});
  window.kmSec=kmSec;
- /* вставка на сторінку: секція — перед «Асортимент / Все для об’єкта…», кнопка вгорі — замість «Усі послуги» */
+ /* вставка на сторінку: блок — перед «Асортимент / Все для об’єкта…», кнопка вгорі — замість «Усі послуги» */
  const _soonKM=soon;soon=function(){let h=_soonKM.apply(this,arguments);if(String(R.a)==='2'){
   const k=h.indexOf('<section class="sr3">');if(k>-1)h=h.slice(0,k)+kmSec()+h.slice(k);
   h=h.replace(/(<div class="sp5-b">[\s\S]*?)<button class="btn g" data-go="oem">[^<]*<\/button>/,(m,a)=>a+`<button class="btn g" data-km="0">${T().view}</button>`)}return h};
