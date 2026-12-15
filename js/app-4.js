@@ -78,13 +78,13 @@ function __pzTail(done){var v=document.getElementById('view');
   ['Ручний інструмент і вимірювання','Hand tools & measuring',[['Лазерні нівеліри','Laser levels',59],['Оптичні нівеліри','Optical levels',52],['Далекоміри','Laser distance meters',45],['Рівні','Spirit levels',46],['Рулетки','Tape measures',47],['Детектори проводки','Wire detectors',48],['Мультиметри','Multimeters',53],['Молотки','Hammers',49],['Ломи й цвяходери','Crowbars & nail pullers',50],['Викрутки','Screwdrivers',56],['Гайкові ключі','Spanners',58],['Плоскогубці','Pliers',57],['Ножівки','Hand saws',55],['Будівельні ножі','Utility knives',51],['Струбцини','Clamps',54]]],
   ['Інвентар, техніка та захист','Site equipment & PPE',[['Драбини','Ladders',74],['Стрем’янки','Step ladders',67],['Вишки-тури','Scaffold towers',60],['Тачки','Wheelbarrows',61],['Лопати','Shovels',62],['Насоси й мотопомпи','Pumps & water pumps',63],['Будівельні пилососи','Construction vacuums',68],['Подовжувачі','Extension cords',64],['Компресори','Compressors',65],['Пневмоінструмент','Air tools',71],['Каски','Hard hats',73],['Робочі рукавички','Work gloves',72],['Захисні окуляри','Safety glasses',70],['Респіратори','Respirators',66],['Спецодяг','Workwear',69]]]];
  const nCat=KM.reduce((a,g)=>a+g[2].length,0);
- const PICK=[[0,1],[0,4],[1,3],[1,8],[2,1],[2,12],[3,0],[4,0]];
+ const PICK=[[0,1],[0,4],[0,2],[1,3],[1,8],[1,0],[2,1],[2,12],[2,0],[3,0],[3,4],[3,7],[4,0],[4,8],[4,10]];
  const TX={uk:{lab:'Що постачаємо',h:'Чим комплектуємо',cats:'категорій',
    lead:'Постачаємо будь-які будівельні матеріали, інструмент і обладнання напряму від виробників. Доставляємо по Україні та за кордон.',
    note:'<b>Це узагальнений, не вичерпний перелік</b> категорій і товарів. Асортимент і наявність уточнюйте в менеджера: він підбере позиції під вашу специфікацію.',
    allc:'категорій у переліку',view:'Переглянути категорії',cons:'Консультація менеджера',
    dk:'Комплектація будівельних об’єктів',dt:'Чим комплектуємо',more:'Та інші',more2:'Асортимент і наявність уточнюйте в менеджера',
-   prev:'Попередній напрям',next:'Наступний напрям',nx:'Далі:',lst:'Це останній напрям',
+   go:'Переглянути всі',sp:'Попередні категорії',sn:'Наступні категорії',prev:'Попередній напрям',next:'Наступний напрям',nx:'Далі:',lst:'Це останній напрям',
    sh:'Консультація менеджера',sp:'Напишіть у месенджер або залиште заявку. Уточнимо наявність, ціни, терміни й доставку на ваш об’єкт.',file:'Прикріпити специфікацію або фото',fileh:'PDF, Excel, Word, JPG, PNG · до\u00a04\u00a0МБ',fsel:'Обрано файлів',fbig:'Файли завеликі: разом до 4 МБ і не більше 5 штук. Більші надішліть у месенджер.',
    or:'або залиште заявку',name:'Ім’я або компанія',ph:'Телефон',msg:'Що потрібно: позиції, обсяги, адреса (необов’язково)',send:'Отримати консультацію',
    hrs:'Відповідаємо в робочий час, Пн–Пт 09:00–18:00',err:'Вкажіть ім’я та телефон.',ok:'Дякуємо! Запит отримано, менеджер зв’яжеться з вами найближчим часом.',close:'Закрити'},
@@ -93,7 +93,7 @@ function __pzTail(done){var v=document.getElementById('view');
    note:'<b>This is a general, not a complete list</b> of categories and products. Ask a manager about range and availability: they will match items to your specification.',
    allc:'categories in the list',view:'View categories',cons:'Talk to a manager',
    dk:'Construction site supply',dt:'What we supply',more:'And more',more2:'Ask a manager about range and availability',
-   prev:'Previous',next:'Next',nx:'Next:',lst:'This is the last group',
+   go:'View all',sp:'Previous categories',sn:'More categories',prev:'Previous',next:'Next',nx:'Next:',lst:'This is the last group',
    sh:'Talk to a manager',sp:'Message us or leave a request. We’ll confirm availability, prices, lead times and delivery to your site.',file:'Attach a specification or photo',fileh:'PDF, Excel, Word, JPG, PNG · up to\u00a04\u00a0MB',fsel:'Files selected',fbig:'Files are too large: up to 4 MB in total and no more than 5 files. Send larger ones via messenger.',
    or:'or leave a request',name:'Name or company',ph:'Phone',msg:'What you need: items, quantities, address (optional)',send:'Get a consultation',
    hrs:'We reply in working hours, Mon–Fri 09:00–18:00',err:'Enter your name and phone.',ok:'Thank you! Your request is received, a manager will contact you shortly.',close:'Close'}};
@@ -104,7 +104,7 @@ function __pzTail(done){var v=document.getElementById('view');
  function kmSec(){const x=T();
   return `<section class="km" id="km"><div class="s5-top"><div>${secLab(x.lab)}<h2 class="s5-h">${x.h}</h2></div><div class="s5-tr"><span class="s5-cnt"><b class="num">${nCat}+</b>${x.cats}</span></div></div>
 <p class="sr2-l">${x.lead}</p>
-<ul class="km-pv">${PICK.map(([g,i])=>{const it=KM[g][2][i];return `<li><button type="button" class="km-t" data-km="${g}">${img(it[2],'',160)}<span>${nm(it)}</span></button></li>`}).join('')}<li><button type="button" class="km-t km-all" data-km="0"><b class="num">${nCat}+</b><span>${x.allc}</span><em aria-hidden="true"></em></button></li></ul>
+<div class="km-cr"><ul class="km-pv">${PICK.map(([g,i])=>{const it=KM[g][2][i];return `<li><button type="button" class="km-t" data-km="${g}">${img(it[2],'',160)}<span>${nm(it)}</span></button></li>`}).join('')}</ul><div class="km-cn"><span class="km-bar" aria-hidden="true"><i></i></span><button type="button" class="km-ap" data-kmp="-1" aria-label="${x.sp}" disabled></button><button type="button" class="km-ap" data-kmp="1" aria-label="${x.sn}"></button></div><button type="button" class="km-t km-all" data-km="0"><b class="num">${nCat}+</b><span>${x.allc}</span><i class="km-go">${x.go}</i></button></div>
 <div class="km-ft"><p class="km-n"><i aria-hidden="true">i</i><span>${x.note}</span></p><div class="km-b"><button type="button" class="btn" data-km="0">${x.view}</button><button type="button" class="btn g" data-km-c>${x.cons}</button></div></div></section>`}
 
  /* вікно-карусель */
@@ -152,11 +152,20 @@ function __pzTail(done){var v=document.getElementById('view');
  document.addEventListener('change',e=>{const i=e.target;if(!i.closest||!i.closest('.km-file'))return;const x=T(),fl=[...(i.files||[])],l=i.closest('.km-file'),fn=l.querySelector('.km-fn'),er=l.closest('form').querySelector('.lf-err');
   const big=fl.length>5||fl.reduce((a,q)=>a+q.size,0)>4*1024*1024;l.classList.toggle('on',!!fl.length);l.classList.toggle('bad',big);
   fn.textContent=fl.length?(fl.length===1?fl[0].name:x.fsel+': '+fl.length+' · '+fl.map(q=>q.name).join(', ')):x.fileh;if(big){er.textContent=x.fbig;er.hidden=false}else if(er.textContent===x.fbig)er.hidden=true});
+ /* слайдер категорій на сторінці */
+ function kmPv(t){const c=t.closest('.km');if(!c)return;const mx=t.scrollWidth-t.clientWidth,w=t.clientWidth/Math.max(1,t.scrollWidth),bar=c.querySelector('.km-bar');
+  c.querySelectorAll('[data-kmp]').forEach(b=>b.disabled=+b.dataset.kmp<0?t.scrollLeft<4:t.scrollLeft>mx-4);
+  if(bar){bar.style.setProperty('--kw',(w*100).toFixed(1)+'%');bar.style.setProperty('--kx',(mx>0?t.scrollLeft/mx*(1-w)/w*100:0).toFixed(1)+'%')}}
+ document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('km-pv'))kmPv(t)},{capture:true,passive:true});
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kmp]');if(!b)return;const t=b.closest('.km').querySelector('.km-pv');if(!t)return;
+  const li=t.querySelector('li'),st=li?li.getBoundingClientRect().width+parseFloat(getComputedStyle(t).columnGap||8):t.clientWidth,n=Math.max(1,Math.floor((t.clientWidth+8)/st));
+  t.scrollBy({left:(+b.dataset.kmp)*n*st,behavior:'smooth'})});
+ window.addEventListener&&window.addEventListener('resize',()=>document.querySelectorAll('.km-pv').forEach(kmPv),{passive:true});
  window.kmSec=kmSec;
  /* вставка на сторінку: блок — перед «Асортимент / Все для об’єкта…», кнопка вгорі — замість «Усі послуги» */
  const _soonKM=soon;soon=function(){let h=_soonKM.apply(this,arguments);if(String(R.a)==='2'){
   const k=h.indexOf('<section class="sr3">');if(k>-1)h=h.slice(0,k)+kmSec()+h.slice(k);
-  h=h.replace(/(<div class="sp5-b">[\s\S]*?)<button class="btn g" data-go="oem">[^<]*<\/button>/,(m,a)=>a+`<button class="btn g" data-km="0">${T().view}</button>`)}return h};
+  setTimeout(()=>document.querySelectorAll('.km-pv').forEach(kmPv),60);h=h.replace(/(<div class="sp5-b">[\s\S]*?)<button class="btn g" data-go="oem">[^<]*<\/button>/,(m,a)=>a+`<button class="btn g" data-km="0">${T().view}</button>`)}return h};
 })();
 /*KM-END*/
 R=fromHash();rtBoot();if(document.getElementById('pzpm'))setTimeout(function(){render();rtAfter()},0);else{render();rtAfter()}
