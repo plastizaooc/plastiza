@@ -154,7 +154,7 @@ function __pzTail(done){var v=document.getElementById('view');
   fn.textContent=fl.length?(fl.length===1?fl[0].name:x.fsel+': '+fl.length+' · '+fl.map(q=>q.name).join(', ')):x.fileh;if(big){er.textContent=x.fbig;er.hidden=false}else if(er.textContent===x.fbig)er.hidden=true});
  /* слайдер категорій на сторінці */
  function kmPv(t){const c=t.closest('.km');if(!c)return;const mx=t.scrollWidth-t.clientWidth,w=t.clientWidth/Math.max(1,t.scrollWidth),bar=c.querySelector('.km-bar');
-  c.querySelectorAll('[data-kmp]').forEach(b=>b.disabled=+b.dataset.kmp<0?t.scrollLeft<4:t.scrollLeft>mx-4);
+  c.querySelectorAll('[data-kmp]').forEach(b=>b.disabled=+b.dataset.kmp<0?t.scrollLeft<4:t.scrollLeft>mx-4);t.classList.toggle('km-e',t.scrollLeft>mx-4);
   if(bar){bar.style.setProperty('--kw',(w*100).toFixed(1)+'%');bar.style.setProperty('--kx',(mx>0?t.scrollLeft/mx*(1-w)/w*100:0).toFixed(1)+'%')}}
  document.addEventListener('scroll',e=>{const t=e.target;if(t&&t.classList&&t.classList.contains('km-pv'))kmPv(t)},{capture:true,passive:true});
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-kmp]');if(!b)return;const t=b.closest('.km').querySelector('.km-pv');if(!t)return;
