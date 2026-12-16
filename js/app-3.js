@@ -78,7 +78,7 @@ const RQ={items:[]};
 const rqT=()=>lang==='uk'?{
  h:'Запит на розрахунок',sub:'Залиште контакти та оберіть продукцію — менеджер розрахує вартість і зв’яжеться з вами в робочий час.',
  nm:'Ім’я або компанія',list:'Сформуйте перелік продукції',add:'Додати продукцію',or:'або',
- file:'Прикріпіть специфікацію чи кошторис',fileh:'PDF, Excel, Word або фото — до 4 МБ',
+ file:'Прикріпіть специфікацію чи кошторис',fileh:'PDF, Excel, Word або фото — до 5 файлів, разом до 4 МБ',fbig:'Файли завеликі: разом до 4 МБ і не більше 5 штук. Більші надішліть у месенджер.',
  send:'Надіслати запит',cancel:'Скасувати',packs:'уп.',mu:'м.',cut:'Відрізаємо метрами',pack:(n,u)=>`${n} ${u} в упаковці`,rm:'Прибрати',
  pick:'Оберіть продукцію',pickh:'Позначте потрібні розміри та вкажіть кількість упаковок (труба — у метрах).',apply:'Додати обране',back:'Назад',
  empty:'Перелік поки порожній',sel:n=>`Обрано: ${n}`,
@@ -86,7 +86,7 @@ const rqT=()=>lang==='uk'?{
  total:(n,p,m)=>`${n} поз.`+(p?` · ${p} уп.`:'')+(m?` · ${m} м`:'')}:{
  h:'Request a quote',sub:'Leave your contacts and pick the products — a manager will price your order and get back to you during working hours.',
  nm:'Name or company',list:'Build your product list',add:'Add products',or:'or',
- file:'Attach a specification or bill of quantities',fileh:'PDF, Excel, Word or photo — up to 4 MB',
+ file:'Attach a specification or bill of quantities',fileh:'PDF, Excel, Word or photo — up to 5 files, 4 MB in total',fbig:'Files are too large: up to 4 MB in total and no more than 5 files. Send larger ones via messenger.',
  send:'Send request',cancel:'Cancel',packs:'packs',mu:'m',cut:'Cut to length, by the metre',pack:(n,u)=>`${n} ${u} per pack`,rm:'Remove',
  pick:'Choose products',pickh:'Tick the sizes you need and set the number of packs (tube — in metres).',apply:'Add selected',back:'Back',
  empty:'Your list is empty',sel:n=>`Selected: ${n}`,
@@ -131,7 +131,8 @@ document.addEventListener('change',e=>{const d=e.target.closest('#rqd');if(!d)re
 document.addEventListener('submit',e=>{const f=e.target.closest('#rqd .rq');if(!f)return;e.preventDefault();const T=rqT(),er=f.querySelector('.lf-err');const nm=f.name.value.trim(),files=[...f.files.files];
  if(!nm){er.textContent=T.errN;er.hidden=false;f.name.setAttribute('aria-invalid','true');f.name.focus();return}
  if(!f.phone.value.trim()){er.textContent=T.errP;er.hidden=false;f.phone.setAttribute('aria-invalid','true');f.phone.focus();return}
- if(!RQ.items.length&&!files.length){er.textContent=T.errL;er.hidden=false;return}er.hidden=true;
+ if(!RQ.items.length&&!files.length){er.textContent=T.errL;er.hidden=false;return}
+ if(files.length>5||files.reduce((a,q)=>a+q.size,0)>4*1024*1024){er.textContent=T.fbig;er.hidden=false;return}er.hidden=true;
  const ph=f.phone.value.trim(),full=ph.startsWith('+')?ph:('+'+(typeof ccOf==='function'?ccOf(f.phone)[1]:'380')+' '+ph);
  pushLead({name:nm,phone:full,type:'quote',items:RQ.items.map(it=>{const p=P.find(x=>x.id===it.id),v=p.v[it.vi];return p.u==='m'?{product:title(p),size:sz(v),packs:+it.q,perPack:'1 м',unit:'m'}:{product:title(p),size:sz(v),packs:+it.q,perPack:v[2]+' '+un(p)}}),files:files.map(x=>x.name),source:leadSource('quote-modal'),okText:T.ok});
  document.getElementById('rqd').close()});
@@ -226,7 +227,7 @@ const LEAD_API=/claude|^$/.test(location.hostname)||location.protocol==='file:'?
 let _leadForm=null;window.addEventListener('submit',e=>{_leadForm=e.target instanceof HTMLFormElement?e.target:null},true);
 const _pushLead0=pushLead;
 pushLead=function(data){_pushLead0(data);if(/^file:/.test(location.href))return;
- const u=lang==='uk',files=[];if(_leadForm)_leadForm.querySelectorAll('input[type=file]').forEach(i=>[...(i.files||[])].forEach(f=>files.push(f)));_leadForm=null;
+ const u=lang==='uk',files=[];if(_leadForm){_leadForm.querySelectorAll('input[type=file]').forEach(i=>[...(i.files||[])].forEach(f=>files.push(f)));if(typeof att==='function')att(_leadForm).forEach(a=>{if(a&&a.file instanceof File)files.push(a.file)})}_leadForm=null;
  const body=new FormData(),d={...data};delete d.okText;if(!d.files||!d.files.length)d.files=files.map(f=>f.name);
  body.append('data',JSON.stringify(d));let tot=0;files.slice(0,5).forEach(f=>{tot+=f.size;if(tot<=4*1024*1024)body.append('files',f,f.name)});
  fetch(LEAD_API,{method:'POST',body}).then(r=>r.ok?r.json():Promise.reject(r.status)).then(()=>{try{if(window.gtag)gtag('event','conversion',{send_to:'AW-18596455297/tRKVCLXT0r8dEIHHvaNF',value:1.0,currency:'UAH'})}catch(e){}}).catch(()=>{const el=$('#toast');el.textContent=u?'Не вдалося надіслати заявку. Зателефонуйте нам: +380 (96) 682-14-63':'Could not send the request. Please call +380 96 682 14 63';el.classList.add('on');setTimeout(()=>el.classList.remove('on'),6000)})};

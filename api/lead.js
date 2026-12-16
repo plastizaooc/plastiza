@@ -67,7 +67,8 @@ export async function POST(req) {
       try { const b = await blobPut(`leads/${dbId || id}/${safeName(f.name)}`, Buffer.from(await f.arrayBuffer()), f.type || 'application/octet-stream'); saved.push({ n: String(f.name || 'file').slice(0, 160), u: b.url, s: f.size }); }
       catch (e) { console.error('blob', e); saved.push({ n: String(f.name || 'file').slice(0, 160), s: f.size, err: 1 }); }
     }
-    if (dbId) await sql('UPDATE leads SET files = $1::jsonb WHERE id = $2', [JSON.stringify(saved), dbId]).catch((e) => console.error(e));
+    const links = (data.files || []).map(String).filter((x) => /^https?:\/\//.test(x)).slice(0, 10); // посилання на хмару з форми теж лишаються в заявці
+    if (dbId) await sql('UPDATE leads SET files = $1::jsonb WHERE id = $2', [JSON.stringify([...saved, ...links]), dbId]).catch((e) => console.error(e));
   }
   if (!tgReady) return json(req, { ok: !!dbId, id });
   const total = files.reduce((a, f) => a + f.size, 0);
