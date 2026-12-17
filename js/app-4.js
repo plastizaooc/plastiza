@@ -272,7 +272,7 @@ function __pzTail(done){var v=document.getElementById('view');
   return `<section class="cq-s" id="cq"><div class="cq-isl"><div class="cq-tx">${secLab(x.sLab)}<h2 class="cq-h">${x.sH}</h2><p>${x.sP}</p>
 <ol class="cq-st">${x.st.map((s,i)=>`<li><b class="num">${String(i+1).padStart(2,'0')}</b><span>${s}</span></li>`).join('')}</ol>
 <div class="km-b"><button type="button" class="btn" data-cq="all">${x.sB}</button></div></div>
-<button type="button" class="cq-vis cq-mk" data-cq="all"><img src="/assets/img/konsultatsiia-mokap.webp" alt="${x.mkA}" width="520" height="1071" loading="lazy" decoding="async"><span class="cq-mk-b">${x.mk}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div></section>`}
+<button type="button" class="cq-vis cq-mk" data-cq="all"><img src="/assets/img/konsultatsiia-mokap.webp" srcset="/assets/img/konsultatsiia-mokap-800.webp 800w,/assets/img/konsultatsiia-mokap.webp 1400w" sizes="(max-width:1100px) 100vw,50vw" alt="${x.mkA}" width="1400" height="1226" loading="lazy" decoding="async"><span class="cq-mk-b">${x.mk}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div></section>`}
  window.cqSec=cqSec;
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cq]');if(!b)return;e.preventDefault();cqOpen(b.dataset.cq,b)});
  const _soonCQ=soon;soon=function(){let h=_soonCQ.apply(this,arguments);if(String(R.a)==='2'){const k=h.indexOf('<section class="sr3">');
