@@ -385,3 +385,19 @@ html body .rq textarea.cq-msg:focus{outline:none;border-color:#0B35B8;box-shadow
  .cq-vg{grid-template-columns:repeat(2,minmax(0,1fr))}.cq-vg .cq-c:nth-child(2),.cq-vg .cq-c:nth-child(4){display:none}.cq-vis .cq-sw>*{font-size:12.5px;white-space:nowrap;padding-inline:10px}
 }
 /*CQ-END*/
+
+/*CQ2*/
+.cq-st{gap:0 18px}
+.cq-st li,.cq-st li:nth-child(n){padding:14px 0 0;border-radius:0;background:none;border-top:2px solid var(--line);font-weight:600}
+.cq-st li:first-child{border-top-color:#0B35B8}
+.cq-mk{all:unset;box-sizing:border-box;position:relative;display:grid;place-items:center;padding:clamp(20px,2.4vw,32px) 24px 76px;border-radius:22px;background:radial-gradient(120% 80% at 50% 0%,#E6ECFB 0%,var(--surf2,#fff) 70%);cursor:pointer;overflow:hidden;min-height:100%}
+.cq-mk img{display:block;width:auto;height:auto;max-height:440px;max-width:100%;filter:drop-shadow(0 24px 36px rgba(20,30,60,.22));transition:transform .35s ease}
+.cq-mk:hover img{transform:translateY(-6px)}
+.cq-mk-b{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);display:inline-flex;align-items:center;gap:8px;white-space:nowrap;padding:12px 20px;border-radius:999px;background:var(--ink,#111);color:var(--surf2,#fff);font:700 14px/1 Manrope,system-ui,sans-serif;box-shadow:0 10px 24px -10px rgba(20,30,60,.5)}
+.cq-mk:hover .cq-mk-b{background:#0B35B8;color:#fff}
+.cq-mk:focus-visible{outline:2px solid #0B35B8;outline-offset:3px}
+:root[data-theme="dark"] .cq-mk{background:radial-gradient(120% 80% at 50% 0%,rgba(127,160,255,.16) 0%,var(--surf2) 70%)}
+:root[data-theme="dark"] .cq-st li:first-child{border-top-color:#7FA0FF}
+@media (max-width:760px){.cq-st{grid-template-columns:1fr;gap:0}.cq-st li,.cq-st li:nth-child(n){grid-auto-flow:column;justify-content:start;align-items:center;gap:12px;padding:12px 0 12px 14px;border-top:0;border-left:2px solid var(--line)}.cq-st li:first-child{border-left-color:#0B35B8}.cq-mk{padding:20px 18px 74px}.cq-mk img{max-height:340px}}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cq-mk{background:radial-gradient(120% 80% at 50% 0%,rgba(127,160,255,.16) 0%,var(--surf2) 70%)}:root:not([data-theme="light"]) .cq-st li:first-child{border-color:#7FA0FF}}
+@media (max-width:760px){.cq-mk{padding:20px 18px}.cq-mk-b{display:none}}

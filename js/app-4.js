@@ -191,7 +191,7 @@ function __pzTail(done){var v=document.getElementById('view');
   errL:'Оберіть хоча б одну позицію чи категорію або прикріпіть файл.',rm:'Прибрати',
   ok:'Дякуємо! Запит отримано — менеджер підтвердить наявність і зв’яжеться з вами в робочий час.',
   sLab:'Консультація',sH:'Уточнимо наявність і асортимент',sP:'Позначте категорії матеріалів і наші вироби, які вас цікавлять, — менеджер підтвердить наявність, ціни, терміни й доставку на ваш об’єкт.',
-  st:['Оберіть категорії','Залиште контакти','Отримайте підбір і ціни'],sB:'Обрати категорії',sB2:'Фіксатори нашого виробництва',
+  st:['Оберіть категорії','Залиште контакти','Отримайте підбір і ціни'],sB:'Обрати категорії',sB2:'Фіксатори нашого виробництва',mk:'Відкрити вибір категорій',mkA:'Вікно вибору категорій на телефоні',
   vis:'Фіксатор «Зірочка»'}:{
   fix:'Rebar spacers',all:'All categories',own:'Our production',
   catsH:'Choose the material categories you need',catsN:'A general, not a complete list: a manager will confirm range and availability.',
@@ -202,7 +202,7 @@ function __pzTail(done){var v=document.getElementById('view');
   errL:'Choose at least one item or category, or attach a file.',rm:'Remove',
   ok:'Thank you! Your request is received — a manager will confirm availability and contact you during working hours.',
   sLab:'Consultation',sH:'Check availability and range',sP:'Tick the material categories and our products you need — a manager will confirm availability, prices, lead times and delivery to your site.',
-  st:['Choose categories','Leave your contacts','Get a selection and prices'],sB:'Choose categories',sB2:'Our rebar spacers',
+  st:['Choose categories','Leave your contacts','Get a selection and prices'],sB:'Choose categories',sB2:'Our rebar spacers',mk:'Open category selection',mkA:'Category selection window on a phone',
   vis:'Star spacer “Zirochka”'};
  const img=(n,w)=>`<img src="${IMG+n2(n)}.webp" alt="" width="${w}" height="${w}" loading="lazy" decoding="async">`;
  const ck=(g,i)=>g+'.'+i,cat=k=>{const [g,i]=k.split('.').map(Number);return KM[g]&&KM[g][2][i]?{g,i,grp:KM[g],it:KM[g][2][i]}:null};
@@ -271,8 +271,8 @@ function __pzTail(done){var v=document.getElementById('view');
  function cqSec(){const x=X();
   return `<section class="cq-s" id="cq"><div class="cq-isl"><div class="cq-tx">${secLab(x.sLab)}<h2 class="cq-h">${x.sH}</h2><p>${x.sP}</p>
 <ol class="cq-st">${x.st.map((s,i)=>`<li><b class="num">${String(i+1).padStart(2,'0')}</b><span>${s}</span></li>`).join('')}</ol>
-<div class="km-b"><button type="button" class="btn" data-cq="all">${x.sB}</button><button type="button" class="btn g" data-cq="fix">${x.sB2}</button></div></div>
-<div class="cq-vis" aria-hidden="true"><div class="cq-sw cq-sw-v"><span>${x.fix}</span><span class="on">${x.all}</span></div><div class="cq-vg">${[[0,0],[1,0],[2,0],[3,4],[4,0]].map(([g,i],k)=>`<span class="cq-c${k%2?'':' on'}"><span class="rq-cb"></span>${img(KM[g][2][i][2],120)}<span class="cq-n">${cn(KM[g][2][i])}</span></span>`).join('')}<span class="cq-c on"><span class="rq-cb"></span><img src="${IMGS[3]}" alt="" width="120" height="120" loading="lazy"><span class="cq-n">${x.vis}</span></span></div></div></div></section>`}
+<div class="km-b"><button type="button" class="btn" data-cq="all">${x.sB}</button></div></div>
+<button type="button" class="cq-vis cq-mk" data-cq="all"><img src="/assets/img/konsultatsiia-mokap.webp" alt="${x.mkA}" width="520" height="1071" loading="lazy" decoding="async"><span class="cq-mk-b">${x.mk}<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4"/></svg></span></button></div></section>`}
  window.cqSec=cqSec;
  document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cq]');if(!b)return;e.preventDefault();cqOpen(b.dataset.cq,b)});
  const _soonCQ=soon;soon=function(){let h=_soonCQ.apply(this,arguments);if(String(R.a)==='2'){const k=h.indexOf('<section class="sr3">');
