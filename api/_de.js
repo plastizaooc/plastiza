@@ -9,7 +9,7 @@ import { rtDeMeta } from './_routes.js';
 
 /* Німецька ще не опублікована: сторінки /de/… відкриваються за прямим посиланням (для перегляду),
    але закриті від індексації, без hreflang і sitemap, а кнопки DE немає в селекторі мови. Після запуску — true. */
-export const DE_PUBLIC = false;
+export const DE_PUBLIC = true;
 
 const arr = (a, d) => (Array.isArray(a) && a.length ? a : d);
 const two = (a) => (Array.isArray(a) ? a : [a, a]);
