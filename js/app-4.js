@@ -78,6 +78,7 @@ function __pzTail(done){var v=document.getElementById('view');
   ['Ручний інструмент і вимірювання','Hand tools & measuring',[['Лазерні нівеліри','Laser levels',59],['Оптичні нівеліри','Optical levels',52],['Далекоміри','Laser distance meters',45],['Рівні','Spirit levels',46],['Рулетки','Tape measures',47],['Детектори проводки','Wire detectors',48],['Мультиметри','Multimeters',53],['Молотки','Hammers',49],['Ломи й цвяходери','Crowbars & nail pullers',50],['Викрутки','Screwdrivers',56],['Гайкові ключі','Spanners',58],['Плоскогубці','Pliers',57],['Ножівки','Hand saws',55],['Будівельні ножі','Utility knives',51],['Струбцини','Clamps',54]]],
   ['Інвентар, техніка та захист','Site equipment & PPE',[['Драбини','Ladders',74],['Стрем’янки','Step ladders',67],['Вишки-тури','Scaffold towers',60],['Тачки','Wheelbarrows',61],['Лопати','Shovels',62],['Насоси й мотопомпи','Pumps & water pumps',63],['Будівельні пилососи','Construction vacuums',68],['Подовжувачі','Extension cords',64],['Компресори','Compressors',65],['Пневмоінструмент','Air tools',71],['Каски','Hard hats',73],['Робочі рукавички','Work gloves',72],['Захисні окуляри','Safety glasses',70],['Респіратори','Respirators',66],['Спецодяг','Workwear',69]]]];
  const nCat=KM.reduce((a,g)=>a+g[2].length,0);
+ window.__KM={KM,IMG,n2};
  const PICK=[[0,1],[0,4],[0,2],[1,3],[1,8],[1,0],[2,1],[2,12],[2,0],[3,0],[3,4],[3,7],[4,0],[4,8],[4,10]];
  const TX={uk:{lab:'Що постачаємо',h:'Чим комплектуємо',cats:'категорій',
    lead:'Постачаємо будь-які будівельні матеріали, інструмент і обладнання напряму від виробників. Доставляємо по Україні та за кордон.',
@@ -168,6 +169,116 @@ function __pzTail(done){var v=document.getElementById('view');
   setTimeout(()=>document.querySelectorAll('.km-pv').forEach(kmPv),60);h=h.replace(/(<div class="sp5-b">[\s\S]*?)<button class="btn g" data-go="oem">[^<]*<\/button>/,(m,a)=>a+`<button class="btn g" data-km="0">${T().view}</button>`)}return h};
 })();
 /*KM-END*/
+/*CQ-START*/
+/* 17.12 — універсальна форма «Запит на розрахунок / Консультація щодо наявності та асортименту».
+   У вікні вибору: перемикач «Фіксатори арматури / Усі категорії»; у «Усіх категоріях» під нашими виробами —
+   розділ «Оберіть, які категорії матеріалів вам необхідні» з сіткою карток (галочки) по напрямах.
+   За замовчуванням: зі сторінки комплектації — усі категорії, з решти сторінок (фіксатори, товари) — фіксатори.
+   На сторінці комплектації — окрема секція, що відкриває вікно одразу на виборі категорій. */
+(function(){
+ if(typeof rqOpen!=='function'||!window.__KM)return;
+ const {KM,IMG,n2}=window.__KM,U=()=>lang==='uk';
+ const gn=g=>U()?g[0]:g[1],cn=it=>U()?it[0]:it[1];
+ const CQ={mode:'fix',ctx:'quote',cats:new Set()};
+ const supplyPage=()=>R.p==='soon'&&String(R.a)==='2';
+ const X=()=>U()?{
+  fix:'Фіксатори арматури',all:'Усі категорії',own:'Наше виробництво',
+  catsH:'Оберіть, які категорії матеріалів вам необхідні',catsN:'Перелік узагальнений, не вичерпний: наявність і асортимент підтвердить менеджер.',
+  catsL:'Категорії матеріалів',pickC:'Оберіть товари й категорії',pickhC:'Позначте розміри наших фіксаторів і категорії матеріалів, які вас цікавлять.',
+  sel:(a,b)=>[a?`Розмірів: ${a}`:'',b?`Категорій: ${b}`:''].filter(Boolean).join(' · ')||'Нічого не обрано',
+  h:'Консультація щодо наявності та асортименту',sub:'Менеджер підтвердить наявність, асортимент, ціни й терміни доставки на ваш об’єкт.',
+  next:'Далі: контакти',chg:'Змінити вибір',msg:'Коментар: обсяги, адреса об’єкта, терміни (необов’язково)',send:'Отримати консультацію',
+  errL:'Оберіть хоча б одну позицію чи категорію або прикріпіть файл.',rm:'Прибрати',
+  ok:'Дякуємо! Запит отримано — менеджер підтвердить наявність і зв’яжеться з вами в робочий час.',
+  sLab:'Консультація',sH:'Уточнимо наявність і асортимент',sP:'Позначте категорії матеріалів і наші вироби, які вас цікавлять, — менеджер підтвердить наявність, ціни, терміни й доставку на ваш об’єкт.',
+  st:['Оберіть категорії','Залиште контакти','Отримайте підбір і ціни'],sB:'Обрати категорії',sB2:'Фіксатори нашого виробництва',
+  vis:'Фіксатор «Зірочка»'}:{
+  fix:'Rebar spacers',all:'All categories',own:'Our production',
+  catsH:'Choose the material categories you need',catsN:'A general, not a complete list: a manager will confirm range and availability.',
+  catsL:'Material categories',pickC:'Choose products and categories',pickhC:'Tick the sizes of our spacers and the material categories you are interested in.',
+  sel:(a,b)=>[a?`Sizes: ${a}`:'',b?`Categories: ${b}`:''].filter(Boolean).join(' · ')||'Nothing selected',
+  h:'Ask about availability and range',sub:'A manager will confirm availability, range, prices and delivery times to your site.',
+  next:'Next: contacts',chg:'Change selection',msg:'Comment: quantities, site address, timing (optional)',send:'Get a consultation',
+  errL:'Choose at least one item or category, or attach a file.',rm:'Remove',
+  ok:'Thank you! Your request is received — a manager will confirm availability and contact you during working hours.',
+  sLab:'Consultation',sH:'Check availability and range',sP:'Tick the material categories and our products you need — a manager will confirm availability, prices, lead times and delivery to your site.',
+  st:['Choose categories','Leave your contacts','Get a selection and prices'],sB:'Choose categories',sB2:'Our rebar spacers',
+  vis:'Star spacer “Zirochka”'};
+ const img=(n,w)=>`<img src="${IMG+n2(n)}.webp" alt="" width="${w}" height="${w}" loading="lazy" decoding="async">`;
+ const ck=(g,i)=>g+'.'+i,cat=k=>{const [g,i]=k.split('.').map(Number);return KM[g]&&KM[g][2][i]?{g,i,grp:KM[g],it:KM[g][2][i]}:null};
+
+ /* виріб нашого виробництва — розміри з кількістю, як і раніше */
+ function prodHtml(p,have){const T=rqT();return `<div class="rq-pp"><div class="rq-pp-h"><img src="${IMGS[p.id]}" alt=""><b>${title(p)}</b></div><div class="rq-pp-v">${p.v.map((v,vi)=>`<div class="rq-ch"><label class="rq-cl"><input type="checkbox" value="${rqKey(p.id,vi)}" ${have.has(rqKey(p.id,vi))?'checked':''}><span class="rq-cb"></span><span class="rq-sz">${sz(v)}</span><small>${p.u==='m'?T.cut:T.pack(v[2],un(p))}</small></label><span class="rq-q rq-ps"><button type="button" data-rq-pd="-1" aria-label="−">−</button><input type="number" inputmode="numeric" min="1" value="${(RQ.items.find(x=>rqKey(x.id,x.vi)===rqKey(p.id,vi))||{q:1}).q}" aria-label="${p.u==='m'?T.mu:T.packs}"><button type="button" data-rq-pd="1" aria-label="+">+</button><span>${p.u==='m'?T.mu:T.packs}</span></span></div>`).join('')}</div></div>`}
+
+ rqPickHtml=function(){const T=rqT(),x=X(),have=new Set(RQ.items.map(i=>rqKey(i.id,i.vi))),all=CQ.mode==='all',cons=CQ.ctx==='consult';
+  const own=CATS.map(c=>{const ps=P.filter(p=>p.cat===c.id);return ps.length?`<h4 class="cq-gh" id="cq-o-${c.id}">${c[lang]||c.uk}<small>${x.own}</small></h4>${ps.map(p=>prodHtml(p,have)).join('')}`:''}).join('');
+  const cats=KM.map((g,k)=>`<h4 class="cq-gh" id="cq-g${k}">${gn(g)}<small>${g[2].length}</small></h4><div class="cq-grid">${g[2].map((it,i)=>`<label class="cq-c"><input type="checkbox" class="cq-in" value="${ck(k,i)}" ${CQ.cats.has(ck(k,i))?'checked':''}><span class="rq-cb"></span>${img(it[2],160)}<span class="cq-n">${cn(it)}</span></label>`).join('')}</div>`).join('');
+  const jump=`<div class="cq-jp" ${all?'':'hidden'}><button type="button" data-cq-j="cq-o-rebar">${x.own}</button>${KM.map((g,k)=>`<button type="button" data-cq-j="cq-g${k}">${gn(g)}</button>`).join('')}</div>`;
+  return `<div class="rq-pk-h"><button type="button" class="rq-back" data-rq-back>← ${T.back}</button><b>${cons?x.pickC:T.pick}</b><p>${cons?x.pickhC:T.pickh}</p>
+<div class="cq-sw" role="radiogroup" aria-label="${x.fix} / ${x.all}"><button type="button" role="radio" data-cq-m="fix" aria-checked="${!all}">${x.fix}</button><button type="button" role="radio" data-cq-m="all" aria-checked="${all}">${x.all}</button></div>${jump}</div>
+<div class="rq-pk-l"><section class="cq-own">${own}</section><section class="cq-cats" ${all?'':'hidden'}><div class="cq-ch"><b>${x.catsH}</b><p class="km-n"><i aria-hidden="true">i</i><span>${x.catsN}</span></p></div>${cats}</section></div>
+<div class="rq-pk-f"><span class="rq-cnt"></span><button type="button" class="btn" data-rq-apply>${cons?x.next:T.apply}</button></div>`};
+
+ rqCount=function(){const d=document.getElementById('rqd');if(!d)return;const a=d.querySelectorAll('.rq-pick .cq-own input[type=checkbox]:checked').length,b=d.querySelectorAll('.rq-pick .cq-in:checked').length,c=d.querySelector('.rq-cnt');if(c)c.textContent=X().sel(a,b)};
+
+ const _items=rqItemsHtml;rqItemsHtml=function(){const x=X();if(!CQ.cats.size)return _items();
+  const ks=[...CQ.cats].map(cat).filter(Boolean),by=KM.map((g,k)=>[g,ks.filter(c=>c.g===k)]).filter(z=>z[1].length);
+  const ch=`<div class="cq-sl"><div class="cq-sl-h"><b>${x.catsL}</b><small>${ks.length}</small></div>${by.map(([g,cs])=>`<div class="cq-sg"><span>${gn(g)}</span><div class="cq-tags">${cs.map(c=>`<span class="cq-tag">${img(c.it[2],28)}<span>${cn(c.it)}</span><button type="button" data-cq-rm="${ck(c.g,c.i)}" aria-label="${x.rm}"><svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></span>`).join('')}</div></div>`).join('')}</div>`;
+  return (RQ.items.length?_items():'')+ch};
+
+ const _html=rqHtml;rqHtml=function(){let h=_html();const x=X();if(CQ.ctx!=='consult')return h;
+  h=h.replace(/<h3>[^<]*<\/h3>/,`<h3>${x.h}</h3>`).replace('<div class="rq-ct">',`<p class="rq-sub cq-sub">${x.sub}</p><div class="rq-ct">`)
+   .replace(/(<button type="button" class="rq-add" data-rq-open><i>\+<\/i>)[^<]*/,`$1${x.chg}`)
+   .replace('<div class="rq-div"><span>'+rqT().or+'</span></div>',`<textarea name="message" rows="2" class="cq-msg" placeholder="${x.msg}" aria-label="${x.msg}"></textarea><div class="rq-div"><span>${rqT().or}</span></div>`)
+   .replace(/(<div class="rq-b"><button class="btn" type="submit">)[^<]*/,`$1${x.send}`);return h};
+
+ function openPick(d){const pk=d.querySelector('.rq-pick');pk.innerHTML=rqPickHtml();pk.hidden=false;d.querySelector('.rq-main').hidden=true;rqCount();d.scrollTop=0}
+ const _open=rqOpen;rqOpen=function(subj,src,opt){opt=opt||{};CQ.ctx=opt.ctx||'quote';CQ.mode=opt.mode||(supplyPage()?'all':'fix');CQ.cats=new Set();
+  _open(subj,src);const d=document.getElementById('rqd');if(!d)return;d.classList.toggle('cq-wide',true);d.classList.toggle('cq-cons',CQ.ctx==='consult');
+  if(opt.pick)openPick(d)};
+ window.cqOpen=(mode,src)=>rqOpen('PLASTIZA',src||null,{ctx:'consult',mode:mode||'all',pick:true});
+
+ /* перемикач, переходи, застосування вибору — раніше за обробники в app-3 */
+ document.addEventListener('click',e=>{const d=e.target.closest&&e.target.closest('#rqd');if(!d)return;
+  const m=e.target.closest('[data-cq-m]');if(m){CQ.mode=m.dataset.cqM;d.querySelectorAll('[data-cq-m]').forEach(b=>b.setAttribute('aria-checked',b===m));
+   const all=CQ.mode==='all';d.querySelector('.cq-cats').hidden=!all;d.querySelector('.cq-jp').hidden=!all;if(all){const c=d.querySelector('.cq-cats');scrollToEl(d,c)}else d.scrollTop=0;return}
+  const j=e.target.closest('[data-cq-j]');if(j){const t=d.querySelector('#'+j.dataset.cqJ);if(t)scrollToEl(d,t);return}
+  if(e.target.closest('[data-rq-apply]')){e.stopImmediatePropagation();
+   const sel=[...d.querySelectorAll('.rq-pick .cq-own input[type=checkbox]:checked')],prev=RQ.items;
+   RQ.items=sel.map(cb=>{const [id,vi]=cb.value.split('-').map(Number),q=Math.max(1,parseInt(cb.closest('.rq-ch').querySelector('.rq-ps input').value)||1);return {id,vi,q}});
+   RQ.items.sort((a,b)=>{const ia=prev.findIndex(x=>x.id===a.id&&x.vi===a.vi),ib=prev.findIndex(x=>x.id===b.id&&x.vi===b.vi);return (ia<0?1e3:ia)-(ib<0?1e3:ib)});
+   CQ.cats=new Set([...d.querySelectorAll('.rq-pick .cq-in:checked')].map(i=>i.value));
+   d.querySelector('.rq-pick').hidden=true;d.querySelector('.rq-main').hidden=false;rqRefresh();d.scrollTop=0;
+   const er=d.querySelector('.rq-main .lf-err');if(er)er.hidden=true;setTimeout(()=>{const n=d.querySelector('.rq-main input[name=name]');if(n&&!n.value)n.focus({preventScroll:true})},60);return}
+  const r=e.target.closest('[data-cq-rm]');if(r){CQ.cats.delete(r.dataset.cqRm);rqRefresh();return}},true);
+ function scrollToEl(d,t){const h=d.querySelector('.rq-pk-h'),y=t.getBoundingClientRect().top-d.getBoundingClientRect().top+d.scrollTop-(h?h.offsetHeight:0)-8;d.scrollTo({top:Math.max(0,y),behavior:'smooth'})}
+
+ /* надсилання: товари + категорії, коментар; app-3 не дублює заявку */
+ document.addEventListener('submit',e=>{const f=e.target.closest&&e.target.closest('#rqd .rq');if(!f)return;e.preventDefault();e.stopImmediatePropagation();
+  const T=rqT(),x=X(),er=f.querySelector('.lf-err'),nm=f.name.value.trim(),files=[...(f.files&&f.files.files||[])];
+  if(!nm){er.textContent=T.errN;er.hidden=false;f.name.setAttribute('aria-invalid','true');f.name.focus();return}
+  if(!f.phone.value.trim()){er.textContent=T.errP;er.hidden=false;f.phone.setAttribute('aria-invalid','true');f.phone.focus();return}
+  if(!RQ.items.length&&!CQ.cats.size&&!files.length){er.textContent=CQ.cats.size||CQ.ctx==='consult'?x.errL:T.errL;er.hidden=false;return}
+  if(files.length>5||files.reduce((a,q)=>a+q.size,0)>4*1024*1024){er.textContent=T.fbig||(U()?'Файли завеликі: разом до 4 МБ і не більше 5 штук. Більші надішліть у месенджер.':'Files are too large: up to 4 MB in total and no more than 5 files. Send larger ones via messenger.');er.hidden=false;return}er.hidden=true;
+  const ph=f.phone.value.trim(),full=ph.startsWith('+')?ph:('+'+(typeof ccOf==='function'?ccOf(f.phone)[1]:'380')+' '+ph);
+  const items=RQ.items.map(it=>{const p=P.find(q=>q.id===it.id),v=p.v[it.vi];return p.u==='m'?{product:title(p),size:sz(v),packs:+it.q,perPack:'1 м',unit:'m'}:{product:title(p),size:sz(v),packs:+it.q,perPack:v[2]+' '+un(p)}});
+  [...CQ.cats].map(cat).filter(Boolean).forEach(c=>items.push({kind:'cat',group:c.grp[0],product:c.it[0]}));
+  const cons=CQ.ctx==='consult',msg=f.message?f.message.value.trim():'';
+  pushLead({name:nm,phone:full,type:cons?'availability':'quote',items,message:msg,files:files.map(q=>q.name),source:leadSource(cons?'supply-consult':'quote-modal'),okText:cons?x.ok:T.ok});
+  document.getElementById('rqd').close()},true);
+
+ /* секція на сторінці комплектації */
+ function cqSec(){const x=X();
+  return `<section class="cq-s" id="cq"><div class="cq-isl"><div class="cq-tx">${secLab(x.sLab)}<h2 class="cq-h">${x.sH}</h2><p>${x.sP}</p>
+<ol class="cq-st">${x.st.map((s,i)=>`<li><b class="num">${String(i+1).padStart(2,'0')}</b><span>${s}</span></li>`).join('')}</ol>
+<div class="km-b"><button type="button" class="btn" data-cq="all">${x.sB}</button><button type="button" class="btn g" data-cq="fix">${x.sB2}</button></div></div>
+<div class="cq-vis" aria-hidden="true"><div class="cq-sw cq-sw-v"><span>${x.fix}</span><span class="on">${x.all}</span></div><div class="cq-vg">${[[0,0],[1,0],[2,0],[3,4],[4,0]].map(([g,i],k)=>`<span class="cq-c${k%2?'':' on'}"><span class="rq-cb"></span>${img(KM[g][2][i][2],120)}<span class="cq-n">${cn(KM[g][2][i])}</span></span>`).join('')}<span class="cq-c on"><span class="rq-cb"></span><img src="${IMGS[3]}" alt="" width="120" height="120" loading="lazy"><span class="cq-n">${x.vis}</span></span></div></div></div></section>`}
+ window.cqSec=cqSec;
+ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-cq]');if(!b)return;e.preventDefault();cqOpen(b.dataset.cq,b)});
+ const _soonCQ=soon;soon=function(){let h=_soonCQ.apply(this,arguments);if(String(R.a)==='2'){const k=h.indexOf('<section class="sr3">');
+  if(k>-1){const e=h.indexOf('</section>',k);if(e>-1){const z=e+'</section>'.length;h=h.slice(0,z)+cqSec()+h.slice(z)}}}return h};
+})();
+/*CQ-END*/
 R=fromHash();rtBoot();if(document.getElementById('pzpm'))setTimeout(function(){render();rtAfter()},0);else{render();rtAfter()}
 /* overlap effect for FAQ on service pages */
 function ovSetup2(){document.querySelectorAll('#view .sp5>.sp6-f').forEach(f=>{if(f.parentElement.classList.contains('ov-wrap'))return;const prev=f.previousElementSibling;if(!prev)return;f.classList.add('ov-top','ov-sp');prev.classList.add('ov-under','ov-sp');const w=document.createElement('div');w.className='ov-wrap';prev.before(w);w.append(prev,f)});if(typeof ovPos==='function')ovPos()}

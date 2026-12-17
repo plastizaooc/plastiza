@@ -55,7 +55,7 @@ export async function POST(req) {
       const r = await sql(`INSERT INTO leads(code, type, name, phone, email, contact, messenger, message, comment, items, files, source)
         VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) RETURNING id`, [id, String(data.type || ''), String(data.name || '').slice(0, 200), String(data.phone || '').slice(0, 40), String(data.email || '').slice(0, 120),
         String(data.contact || ''), String(data.messenger || ''), String(data.message || '').slice(0, 4000), String(data.comment || '').slice(0, 1000),
-        Array.isArray(data.items) ? data.items.slice(0, 100) : [], (data.files || []).map(String).slice(0, 10),
+        Array.isArray(data.items) ? data.items.slice(0, 200) : [], (data.files || []).map(String).slice(0, 10),
         { page: s.page, id: s.id, title: s.title, url: s.url, form: s.form, lang: s.lang, j: data.journey || undefined }]);
       dbId = r[0].id; id = String(dbId);
     } catch (e) { console.error('DB insert failed', e); }

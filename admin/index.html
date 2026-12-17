@@ -2324,4 +2324,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ckd9]');if
  const _ol=openLead;openLead=function(id){const r=_ol.apply(this,arguments);try{const l=L.find(x=>x.id===id),j=l&&l.src&&l.src.j,dr=$('#dr');if(j&&dr&&!dr.querySelector('.jbox9')){const sb=dr.querySelector('.srcbox');if(sb)sb.insertAdjacentHTML('afterend',jBox(j));else{const b=dr.querySelector('.dr-b');if(b)b.insertAdjacentHTML('afterbegin',jBox(j))}}}catch(e){console.warn(e)}return r};
 })();
 </script>
+<script>
+/* категорії комплектації в заявці (форма «Консультація щодо наявності та асортименту» і вікно розрахунку):
+   рядки items з kind:'cat' не є товарами — показуємо їх окремим блоком, згрупованими за напрямами */
+(function(){
+ try{Object.assign(FORMS,{'supply-consult':'Консультація: наявність і асортимент','site-supply-cats':'Комплектація: вікно категорій'});FORM_MAP['supply-consult']='supply-consult';FORM_MAP['site-supply-cats']='site-supply-cats'}catch(_){}
+ const _ml=mapLead;mapLead=function(r){const raw=Array.isArray(r.items)?r.items:[],cats=raw.filter(x=>x&&x.kind==='cat');
+  const o=_ml(Object.assign({},r,{items:raw.filter(x=>x&&!x.kind)}));o.cats=cats.map(x=>({g:String(x.group||'Інше'),n:String(x.product||'')}));return o};
+ function cBox(cs){const by=new Map();cs.forEach(c=>{if(!by.has(c.g))by.set(c.g,[]);by.get(c.g).push(c.n)});
+  return `<div class="cbox9"><span class="lab">Категорії матеріалів · ${cs.length}</span><div style="display:grid;gap:10px;margin-top:8px">${[...by].map(([g,ns])=>`<div><small class="muted" style="display:block;margin-bottom:4px">${esc(g)}</small><div class="tg-l" style="display:flex;flex-wrap:wrap;gap:6px">${ns.map(n=>`<span class="tag">${esc(n)}</span>`).join('')}</div></div>`).join('')}</div></div>`}
+ const _ol=openLead;openLead=function(id){const r=_ol.apply(this,arguments);try{const l=L.find(x=>x.id===id),dr=$('#dr');if(l&&l.cats&&l.cats.length&&dr&&!dr.querySelector('.cbox9')){const it=[...dr.querySelectorAll('.lab')].find(x=>/Перелік продукції|Повідомлення клієнта|Файли|Статус/.test(x.textContent));const host=it&&it.parentElement;if(host)host.insertAdjacentHTML('beforebegin',cBox(l.cats));else{const b=dr.querySelector('.dr-b');if(b)b.insertAdjacentHTML('beforeend',cBox(l.cats))}}}catch(e){console.warn(e)}return r};
+})();
+</script>
 </body></html>

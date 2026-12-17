@@ -48,6 +48,8 @@ const FORMS = {
   'delivery-pickup': 'Самовивіз зі складу',
   'product-supply': 'Обговорити постачання (товар)',
   'site-supply': 'Комплексне постачання',
+  'supply-consult': 'Консультація: наявність і асортимент',
+  'site-supply-cats': 'Комплектація: вікно категорій',
   page: 'Форма заявки на сторінці',
   hero: 'Форма в першому екрані',
 };
@@ -57,6 +59,7 @@ const TYPES = {
   callback: '📞 Зворотний дзвінок',
   pickup: '🚚 Самовивіз',
   supply: '📦 Постачання',
+  availability: '🧰 Консультація: наявність і асортимент',
 };
 const MSGR_URL = {
   WhatsApp: (d) => `https://wa.me/${d}`,
@@ -90,11 +93,14 @@ export function leadText(d, id) {
     } else how = esc(how);
     L.push(`💬 Зв’язатися: ${how}`);
   }
-  if (Array.isArray(d.items) && d.items.length) {
+  const allItems = Array.isArray(d.items) ? d.items : [];
+  const prods = allItems.filter((it) => it && !it.kind);
+  const cats = allItems.filter((it) => it && it.kind === 'cat');
+  if (prods.length) {
     L.push('');
     L.push('<b>📦 Перелік продукції</b>');
     let packs = 0, metres = 0;
-    d.items.forEach((it, i) => {
+    prods.forEach((it, i) => {
       if (it.unit === 'm') { metres += +it.packs || 0; L.push(`${i + 1}. ${esc(it.product)} <b>${esc(it.size)}</b> — ${esc(it.packs)} м`); return; }
       const per = parseFloat(String(it.perPack || '').replace(',', '.'));
       const unit = String(it.perPack || '').replace(/^[\d\s.,]+/, '').trim() || 'шт';
@@ -102,7 +108,15 @@ export function leadText(d, id) {
       packs += +it.packs || 0;
       L.push(`${i + 1}. ${esc(it.product)} <b>${esc(it.size)}</b> — ${esc(it.packs)} уп. × ${esc(it.perPack)}${total}`);
     });
-    L.push(`<i>Разом: ${d.items.length} поз.${packs ? `, ${packs} уп.` : ''}${metres ? `, ${metres} м` : ''}</i>`);
+    L.push(`<i>Разом: ${prods.length} поз.${packs ? `, ${packs} уп.` : ''}${metres ? `, ${metres} м` : ''}</i>`);
+  }
+  if (cats.length) {
+    // категорії комплектації, які цікавлять клієнта, згруповані за напрямами
+    L.push('');
+    L.push(`<b>🧰 Категорії матеріалів (${cats.length})</b>`);
+    const by = new Map();
+    cats.forEach((c) => { const g = String(c.group || 'Інше'); if (!by.has(g)) by.set(g, []); by.get(g).push(String(c.product || '')); });
+    for (const [g, list] of by) L.push(`<i>${esc(g)}:</i> ${list.map(esc).join(', ')}`);
   }
   if (d.message) {
     L.push('');
