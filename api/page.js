@@ -2,7 +2,8 @@
 // дані з адмінки (window.PZ_DATA) і базовий HTML для пошукових систем ще до запуску JS.
 // Також: /sitemap.xml (?sitemap=1), JSON для превʼю (?json=1), редіректи з адмінки.
 import { SHELL } from './_shell.js';
-import { rtParse, rtIndex, rtPath, rtMeta, rtAll, rtKey, rtPageNames, rtFromKey, rtProdKw } from './_routes.js';
+import { rtParse, rtIndex, rtPath, rtPathX, rtMeta, rtAll, rtKey, rtPageNames, rtFromKey, rtProdKw } from './_routes.js';
+import { deData, deHtml, deJson, deSync, deUse, deClient, DE_PUBLIC } from './_de.js';
 import { SITE_DEF } from './_site.js';
 import { BLOG3 } from './_blog3.js';
 import { BLOG4, BLOG4_DATES } from './_blog4.js';
@@ -98,6 +99,13 @@ async function loadDb() {
         o['site.posts'] = ps; o['site.seo'] = seo; o['site.blog8'] = true;
       } catch (e) { console.error('blog8', e); }
     }
+    /* переклади (німецька): нові фрагменти сайту — у базу, щоб адмінка «Переклади» бачила все й рахувала прогрес */
+    try {
+      const Zs = pzOf(o), Ds = dataFor(Zs);
+      const enMeta = (pk) => { const f = globalThis.PZDE; globalThis.PZDE = 0; try { return rtMeta(rtFromKey(pk) || { p: pk }, 'en', Ds); } finally { globalThis.PZDE = f; } };
+      const nv = deSync(o['site.i18n'], Zs, enMeta);
+      if (nv) { await sql(`INSERT INTO settings(key, value, updated_at) VALUES('site.i18n', $1::jsonb, now()) ON CONFLICT (key) DO UPDATE SET value = $1::jsonb, updated_at = now()`, [JSON.stringify(nv)]); o['site.i18n'] = nv; }
+    } catch (e) { console.error('i18n', e); }
     cache = { at: Date.now(), rows: o };
     return o;
   } catch (e) { console.error('page db', e); return cache.rows || {}; }
@@ -221,9 +229,12 @@ function prodImg(id, vi) {
   return '/assets/img/products/' + b[0] + '-' + (vi < b[1] ? vi + 1 : 1) + '.webp';
 }
 
+/* адреса сторінки іншою мовою (для hreflang): у німецькій версії англійську рахуємо за англійськими даними */
+let DE_ON = false, D_EN = null;
+function altPath(R, l, D) { if (!DE_ON) return rtPathX(R, l, D); globalThis.PZDE = 0; try { return rtPathX(R, l, D_EN || D); } finally { globalThis.PZDE = 1; } }
 function head(m, L, D, origin) {
   const meta = rtMeta(m.R, L, D), here = origin + rtPath(m.R, L, D);
-  const alt = m.k === '404' ? '' : [['uk', 'uk'], ['en', 'en'], ['x-default', 'uk']].map(([hl, l]) => `<link rel="alternate" hreflang="${hl}" href="${esc(origin + rtPath(m.R, l, D))}">`).join('\n');
+  const alt = m.k === '404' ? '' : [['uk', 'uk'], ['en', 'en'], ...(DE_PUBLIC ? [['de', 'de']] : []), ['x-default', 'uk']].map(([hl, l]) => `<link rel="alternate" hreflang="${hl}" href="${esc(origin + altPath(m.R, l, D))}">`).join('\n');
   return `<title>${esc(meta.t)}</title>
 <meta name="description" content="${esc(meta.d)}">
 <meta name="google-site-verification" content="sK2QP8q2GfJXxoteN7eyVCbSYngD-Fa9siBJucCNZ5k">
@@ -231,13 +242,13 @@ function head(m, L, D, origin) {
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-1P1X61KEVP');gtag('config','AW-18596455297');</script>
 <script>(function(){try{var SS=window.sessionStorage,J=null,K='pzj';try{J=JSON.parse(SS.getItem(K)||'null')}catch(e){}function src(){var q=new URLSearchParams(location.search),r=document.referrer,h=''; if(q.get('gclid')||q.get('gbraid')||q.get('wbraid'))return 'Google Ads'; var us=q.get('utm_source');if(us)return ('utm: '+us+(q.get('utm_medium')?' / '+q.get('utm_medium'):'')).slice(0,60); if(!r)return 'Прямий захід'; try{h=new URL(r).hostname.replace(/^www\\./,'')}catch(e){return 'Прямий захід'} if(h===location.hostname.replace(/^www\\./,''))return 'Сайт (нова вкладка)'; var M=[[/google\\./,'Google (пошук)'],[/bing\\./,'Bing (пошук)'],[/duckduckgo\\./,'DuckDuckGo'],[/yahoo\\./,'Yahoo'],[/facebook\\.|fb\\.com/,'Facebook'],[/instagram\\./,'Instagram'],[/t\\.me|telegram\\./,'Telegram'],[/youtube\\./,'YouTube'],[/linkedin\\./,'LinkedIn'],[/prom\\.ua/,'Prom.ua'],[/chatgpt\\.com|openai\\./,'ChatGPT'],[/claude\\.ai/,'Claude']]; for(var i=0;i<M.length;i++)if(M[i][0].test(h))return M[i][1];return h.slice(0,60)}if(!J||!J.p){J={s:src(),t:Date.now(),p:[]}}function save(){try{SS.setItem(K,JSON.stringify(J))}catch(e){}}function nm(p){if(/^\\/(en\\/?)?$/.test(p))return p==='/'?'Головна':'Головна (EN)';var t=String(document.title||'').split(' | ')[0].split(' — ')[0].trim();return t.slice(0,80)}function rec(){var p=location.pathname;if(/^\\/admin/.test(p))return;var l=J.p[J.p.length-1];if(l&&l[0]===p)return;J.p.push([p,'']);if(J.p.length>20)J.p.splice(1,1);save(); var it=J.p[J.p.length-1];setTimeout(function(){if(J.p[J.p.length-1]===it&&location.pathname===p){it[1]=nm(p);save()}},900)}window.pzJourney=function(){return{s:J.s,p:J.p.slice(-20),m:Math.max(0,Math.round((Date.now()-J.t)/60000))}};var last='',f=1,hb=!navigator.webdriver&&!!navigator.sendBeacon;function hit(){var p=location.pathname;if(p===last||/^\\/admin/.test(p))return;last=p;var o={p:p,l:document.documentElement.lang==='en'?'en':'uk'};if(f){o.q=location.search;o.r=document.referrer;f=0}navigator.sendBeacon('/api/hit',new Blob([JSON.stringify(o)],{type:'text/plain'}))}function nav(){rec();if(hb)hit()}var ps=history.pushState;history.pushState=function(){var x=ps.apply(this,arguments);setTimeout(nav,0);return x};addEventListener('popstate',function(){setTimeout(nav,0)});nav();var F=window.fetch;window.fetch=function(u,o){try{if(/\\/api\\/lead(\\?|$)/.test(String(u&&u.url||u))&&o&&o.body){var j=window.pzJourney(); if(typeof FormData!=='undefined'&&o.body instanceof FormData){var d=JSON.parse(o.body.get('data')||'{}');d.journey=j;o.body.set('data',JSON.stringify(d))} else if(typeof o.body==='string'){var d2=JSON.parse(o.body);d2.journey=j;o.body=JSON.stringify(d2)}}}catch(e){}return F.apply(this,arguments)};}catch(e){}})()</script>
 <script src="/js/track.js?v=${TRACK_V}" data-pixel="${META_PIXEL_ID}" data-consent="${META_CONSENT}" defer></script>
-<meta name="robots" content="${INDEXING && m.k !== '404' ? 'index, follow' : 'noindex, nofollow'}">
+<meta name="robots" content="${INDEXING && m.k !== '404' && (DE_PUBLIC || !DE_ON) ? 'index, follow' : 'noindex, nofollow'}">
 ${m.k === 'faq' && D.faqs && D.faqs.length ? `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: D.faqs.map((f) => ({ '@type': 'Question', name: (f.q && (f.q[L] || f.q.uk)) || '', acceptedAnswer: { '@type': 'Answer', text: strip((f.a && (f.a[L] || f.a.uk)) || '') } })) }).replace(/</g, '\\u003c')}</script>` : ''}
 ${m.k === '404' ? '' : `<link rel="canonical" href="${esc(here)}">`}
 ${m.k === '404' ? '' : pageLd(m, L, D, origin, here)}
 ${alt}
 ${(() => { const po = postOf(m, D); return po ? postLd(po, L, D, origin, here) + `\n<meta property="article:published_time" content="${esc(po.date)}">` : ''; })()}
-<meta property="og:locale" content="${L === 'en' ? 'en_US' : 'uk_UA'}">
+<meta property="og:locale" content="${DE_ON ? 'de_DE' : L === 'en' ? 'en_US' : 'uk_UA'}">
 <meta property="og:title" content="${esc(meta.t)}">
 <meta property="og:description" content="${esc(meta.d)}">
 <meta property="og:url" content="${esc(here)}">`;
@@ -245,10 +256,11 @@ ${(() => { const po = postOf(m, D); return po ? postLd(po, L, D, origin, here) +
 
 function sitemap(D, origin) {
   const x = rtAll(D).map((e) => {
-    const alts = ['uk', 'en'].map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(origin + rtPath(e.R, l, D))}"/>`).join('');
+    const LS = DE_PUBLIC ? ['uk', 'en', 'de'] : ['uk', 'en'];
+    const alts = LS.map((l) => `<xhtml:link rel="alternate" hreflang="${l}" href="${esc(origin + rtPath(e.R, l, D))}"/>`).join('');
     const pr = e.k === 'home' ? '1.0' : /^p/.test(e.k) ? '0.8' : /^b/.test(e.k) && e.k !== 'blog' ? '0.6' : '0.7';
     const po = /^b\d/.test(e.k) ? D.posts.find((x) => 'b' + x.id === e.k) : null, lm = po && /^\d{4}-\d{2}-\d{2}$/.test(String(po.upd || po.date)) ? `<lastmod>${po.upd || po.date}</lastmod>` : '';
-    return ['uk', 'en'].map((l) => `<url><loc>${esc(origin + rtPath(e.R, l, D))}</loc>${lm}${alts}<priority>${pr}</priority></url>`).join('\n');
+    return LS.map((l) => `<url><loc>${esc(origin + rtPath(e.R, l, D))}</loc>${lm}${alts}<priority>${pr}</priority></url>`).join('\n');
   }).join('\n');
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${x}\n</urlset>\n`;
 }
@@ -284,6 +296,8 @@ const preVid = (h) => h.replace(/<img class="hv-v" src="([^"]+)" alt="" fetchpri
   .replace(/<video [^>]*?poster="([^"]+)"[^>]*>\s*<\/video>/g, '<img src="$1" alt="" decoding="sync" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block">');
 /* сторінки, чий перший екран показує дані з адмінки (товари, FAQ, статті): якщо їх змінено — без заготовки */
 const PRE_DATA = { catalog: 'prods', cat_rebar: 'prods', cat_form: 'prods', pdf: 'prods', pdfm: 'prods', faq: 'faqs', srv0: 'faqs', srv1: 'faqs', srv2: 'faqs', blog: 'posts' };
+/* німецька: заготовку англійської сторінки перекладаємо словником */
+let PRE_X = (h) => h;
 function preHtml(k, L, Z) {
   const m0 = PRE[k + '|' + L + '|m']; if (!m0) return ['', ''];
   const dk = PRE_DATA[k]; if (dk && Z && Array.isArray(Z[dk]) && Z[dk].length) return ['', ''];
@@ -293,8 +307,8 @@ function preHtml(k, L, Z) {
     sw(d.edrpou, c.edrpou && String(c.edrpou)); sw(d.email, c.email);
     (d.phones || []).forEach((p, i) => { const n = c.phones && c.phones[i]; if (n && n !== p) { sw(p, n); sw(p.replace(/[^\d+]/g, ''), String(n).replace(/[^\d+]/g, '')); } });
     return h; };
-  const m = ct(preTx(m0, L, Z, DP)); if (m === null) return ['', ''];
-  let d = PRE[k + '|' + L + '|d']; d = d === '=' ? '' : d ? ct(preTx(d, L, Z, DP)) : ''; if (d === null) return ['', ''];
+  const m = PRE_X(ct(preTx(m0, L, Z, DP))); if (m === null) return ['', ''];
+  let d = PRE[k + '|' + L + '|d']; d = d === '=' ? '' : d ? PRE_X(ct(preTx(d, L, Z, DP))) : ''; if (d === null) return ['', ''];
   /* обидва варіанти — рядками в скрипті (браузер розбирає лише потрібний) */
   const js = (x) => JSON.stringify(x).replace(/<\//g, '<\\/').replace(/\u2028/g, '\\u2028').replace(/\u2029/g, '\\u2029');
   const mm = preVid(m).replace('<img class="hv-v" src="/assets/hero/poster.webp"', () => '<img class="hv-v" src="' + LQ + '"');
@@ -333,21 +347,42 @@ export async function GET(req) {
   }
   const ix = rtIndex(D);
   let m = rtParse(norm, D, ix), status = 200;
-  if (!m) { status = 404; const L = /^\/en(\/|$)/.test(norm) ? 'en' : 'uk'; m = { L, R: { p: '404' }, k: '404' }; }
+  if (!m) { status = 404; const L = /^\/(en|de)(\/|$)/.test(norm) ? 'en' : 'uk'; m = { L, R: { p: '404' }, k: '404', de: /^\/de(\/|$)/.test(norm) }; }
+  if (m.L === 'de' || m.de) { globalThis.PZDE = 1; try { return deResp(m, Z, D, rows, origin, status); } finally { globalThis.PZDE = 0; } }
+  return page(m, Z, D, origin, status);
+}
+/* німецька версія: дані з перекладом, сторінка рендериться як англійська, тексти — німецькою */
+function deResp(m, Z, D, rows, origin, status) {
+  const I = rows && rows['site.i18n'] && rows['site.i18n'].de;
+  deUse(I || null);
+  const Z2 = deData(Z, I || null), D2 = dataFor(Z2);
+  if (m.k !== '404') { const m2 = rtParse(rtPathX(m.R, 'de', D), D2, rtIndex(D2)); if (m2) m = m2; else m = { ...m, L: 'en' }; }
+  DE_ON = true; D_EN = D; PRE_X = (h) => (h == null ? h : deHtml(h));
+  try { return page(m, Z2, D2, origin, status, Z); } finally { DE_ON = false; D_EN = null; PRE_X = (h) => h; }
+}
+function page(m, Z, D, origin, status, Z0) {
   const L = m.L;
-  const SH = L === 'en' ? SHELL.replace('<span class="cta-l">Запросити розрахунок</span><span class="cta-s">Розрахунок</span>', '<span class="cta-l">Request a quote</span><span class="cta-s">Quote</span>').replace('aria-label="Меню"', 'aria-label="Menu"').replace('<span class="bm-t">Меню</span>', '<span class="bm-t">Menu</span>').replace(/\n<link rel="preload" href="\/assets\/fonts\/[a-z]+-cyrillic\.woff2"[^>]*>/g, '') : SHELL;
-  const PH = preHtml(m.k, L, Z);
+  const SH = DE_ON ? SHELL.replace('<span class="cta-l">Запросити розрахунок</span><span class="cta-s">Розрахунок</span>', '<span class="cta-l">Angebot anfordern</span><span class="cta-s">Angebot</span>').replace('aria-label="Меню"', 'aria-label="Menü"').replace('<span class="bm-t">Меню</span>', '<span class="bm-t">Menü</span>').replace(/\n<link rel="preload" href="\/assets\/fonts\/[a-z]+-cyrillic\.woff2"[^>]*>/g, '').replace('"areaServed": [\n    "UA",\n    "EU"\n  ]', '"areaServed": [\n    "UA",\n    "EU",\n    "DE"\n  ]').replace('var U=["/js/app.js', 'var U=["/js/de.js?v=' + DE_V + '","/js/app.js')
+    : L === 'en' ? SHELL.replace('<span class="cta-l">Запросити розрахунок</span><span class="cta-s">Розрахунок</span>', '<span class="cta-l">Request a quote</span><span class="cta-s">Quote</span>').replace('aria-label="Меню"', 'aria-label="Menu"').replace('<span class="bm-t">Меню</span>', '<span class="bm-t">Menu</span>').replace(/\n<link rel="preload" href="\/assets\/fonts\/[a-z]+-cyrillic\.woff2"[^>]*>/g, '') : SHELL;
+  const PH = preHtml(m.k, L, Z0 || Z);
   /* зі заготовкою: у сторінці лише критичні стилі, повний CSS підвантажує завантажувач після першого показу */
   let SH2 = SH;
   const CRIT = PH[0] ? critCss(m.k + '|' + L) + (m.k === 'srv2' ? KM_CRIT : '') : '';
   if (CRIT) SH2 = SH.replace(/<link rel="stylesheet" href="(\/css\/styles\.css[^"]*)">/, (a, u) => '<style>' + CRIT + '</style><script>window.PZCSS=' + JSON.stringify(u) + '</script><noscript>' + a + '</noscript>');
-  const html = SH2.replace('@LANG@', L)
-    .replace('<!--@HEAD@-->', head(m, L, D, origin))
-    .replace('<!--@SSR@-->', () => PH[1] + ssr(m, L, D)).replace('</head>', () => PH[0] + '</head>')
+  const HD = DE_ON ? deHead(head(m, L, D, origin)) : head(m, L, D, origin);
+  const html = SH2.replace('@LANG@', DE_ON ? 'de' : L)
+    .replace('<!--@HEAD@-->', HD)
+    .replace('<!--@SSR@-->', () => PH[1] + (DE_ON ? deHtml(ssr(m, L, D)) : ssr(m, L, D))).replace('</head>', () => PH[0] + '</head>')
     .replace('<!--@PRELOAD@-->', m.k === 'home' || m.k === 'about' ? '<link rel="preload" as="image" href="/assets/hero/poster.webp" fetchpriority="high" media="(min-width: 761px)">' : '')
-    .replace('<!--@DATA@-->', `<script>window.PZ_DATA=${J(Z)};</script>`);
+    .replace('<!--@DATA@-->', `<script>window.PZ_DATA=${J(Z)};</script>` + (DE_ON ? `<script>window.PZDE=1;window.PZDE_D=${J(deClient())};</script>` : '') + (DE_PUBLIC ? '<script>window.PZDE_PUB=1</script>' : ''));
   const PO = postOf(m, D);
   const html2 = PO ? html.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">').replace(/<meta property="og:image" content="[^"]*">/, () => `<meta property="og:image" content="${esc(ogImg(PO, origin))}">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">`) : html;
   return new Response(html2, { status, headers: H_HTML });
 }
+/* німецька: JSON-LD у <head> і мова сторінки */
+function deHead(h) {
+  return h.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (a, j) => { try { const o = deJson(JSON.parse(j)); const fix = (x) => { if (x && typeof x === 'object') { if (x.inLanguage === 'en') x.inLanguage = 'de'; if (Array.isArray(x.availableLanguage)) x.availableLanguage = ['uk', 'en', 'de']; for (const k in x) fix(x[k]); } }; fix(o); return '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>'; } catch (_) { return a; } });
+}
+/* сценарій перекладу інтерфейсу — першим у черзі завантаження */
+const DE_V = '202612171945';
 export const HEAD = GET;
