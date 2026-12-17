@@ -364,7 +364,7 @@ function deResp(m, Z, D, rows, origin, status) {
 }
 function page(m, Z, D, origin, status, Z0) {
   const L = m.L;
-  const SH = DE_ON ? SHELL.replace('<span class="cta-l">Запросити розрахунок</span><span class="cta-s">Розрахунок</span>', '<span class="cta-l">Angebot anfordern</span><span class="cta-s">Angebot</span>').replace('aria-label="Меню"', 'aria-label="Menü"').replace('<span class="bm-t">Меню</span>', '<span class="bm-t">Menü</span>').replace(/\n<link rel="preload" href="\/assets\/fonts\/[a-z]+-cyrillic\.woff2"[^>]*>/g, '').replace('"areaServed": [\n    "UA",\n    "EU"\n  ]', '"areaServed": [\n    "UA",\n    "EU",\n    "DE"\n  ]').replace('var U=["/js/app.js', 'var U=["/js/de.js?v=' + DE_V + '","/js/app.js')
+  const SH = DE_ON ? SHELL.replace('<span class="cta-l">Запросити розрахунок</span><span class="cta-s">Розрахунок</span>', '<span class="cta-l">Angebot anfordern</span><span class="cta-s">Angebot</span>').replace('aria-label="Меню"', 'aria-label="Menü"').replace('<span class="bm-t">Меню</span>', '<span class="bm-t">Menü</span>').replace(/\n<link rel="preload" href="\/assets\/fonts\/[a-z]+-cyrillic\.woff2"[^>]*>/g, '').replace('"areaServed": [\n    "UA",\n    "EU"\n  ]', '"areaServed": [\n    "UA",\n    "EU",\n    "DE"\n  ]').replace('var U=["/js/app.js', 'var U=["/js/de.js?v=' + DE_V + '","/js/app.js').replace('</head>', '<style>html[lang=de] #view :is(h1,h2,h3,.s5-h,.pri-t,.x-st){-webkit-hyphens:auto!important;hyphens:auto!important;overflow-wrap:break-word!important}html[lang=de] .mqc{overflow-wrap:anywhere}html[lang=de] .mqc .nb{white-space:normal}</style></head>')
     : L === 'en' ? SHELL.replace('<span class="cta-l">Запросити розрахунок</span><span class="cta-s">Розрахунок</span>', '<span class="cta-l">Request a quote</span><span class="cta-s">Quote</span>').replace('aria-label="Меню"', 'aria-label="Menu"').replace('<span class="bm-t">Меню</span>', '<span class="bm-t">Menu</span>').replace(/\n<link rel="preload" href="\/assets\/fonts\/[a-z]+-cyrillic\.woff2"[^>]*>/g, '') : SHELL;
   const PH = preHtml(m.k, L, Z0 || Z);
   /* зі заготовкою: у сторінці лише критичні стилі, повний CSS підвантажує завантажувач після першого показу */
@@ -386,5 +386,5 @@ function deHead(h) {
   return h.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (a, j) => { try { const o = deJson(JSON.parse(j)); const fix = (x) => { if (x && typeof x === 'object') { if (x.inLanguage === 'en') x.inLanguage = 'de'; if (Array.isArray(x.availableLanguage)) x.availableLanguage = ['uk', 'en', 'de']; for (const k in x) fix(x[k]); } }; fix(o); return '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>'; } catch (_) { return a; } });
 }
 /* сценарій перекладу інтерфейсу — першим у черзі завантаження */
-const DE_V = '202612172215';
+const DE_V = '202612172250';
 export const HEAD = GET;
