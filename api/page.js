@@ -348,8 +348,8 @@ export async function GET(req) {
   const ix = rtIndex(D);
   let m = rtParse(norm, D, ix), status = 200;
   if (!m) { status = 404; const L = /^\/(en|de)(\/|$)/.test(norm) ? 'en' : 'uk'; m = { L, R: { p: '404' }, k: '404', de: /^\/de(\/|$)/.test(norm) }; }
-  // поки німецька не запущена (DE_PUBLIC=false), /de для відвідувачів — звичайна 404
-  if ((m.L === 'de' || m.de) && !DE_PUBLIC) return page({ L: 'uk', R: { p: '404' }, k: '404' }, Z, D, origin, 404);
+  // поки німецька не запущена (DE_PUBLIC=false), /de для відвідувачів — тимчасове перенаправлення на головну
+  if ((m.L === 'de' || m.de) && !DE_PUBLIC) return new Response(null, { status: 302, headers: { location: '/', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
   if (m.L === 'de' || m.de) { globalThis.PZDE = 1; try { return deResp(m, Z, D, rows, origin, status); } finally { globalThis.PZDE = 0; } }
   return page(m, Z, D, origin, status);
 }
