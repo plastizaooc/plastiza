@@ -59,18 +59,26 @@ export function deFrags(Z, enMeta) {
 
 /* Звірка бази з даними сайту: нові фрагменти додаються (зі стандартним перекладом), змінений оригінал оновлюється,
    переклади з адмінки не чіпаємо. Повертає нове значення або null, якщо змін немає. */
+/* hk — короткий відбиток стандартного перекладу: третій елемент запису [en, de, hk]. Якщо збережений переклад
+   досі дорівнює стандартному (відбиток збігається), а стандартний у коді змінився — оновлюємо; правки з адмінки лишаються.
+   DE_FIX — ключі, чий стандартний переклад виправлено після запуску: застосовуються один раз (версія fv). */
+const hk = (s) => { let h = 5381; s = String(s || ''); for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
+export const DE_FIX = { v: 1, keys: ["ui|Rebar spacer delivery across Ukraine and to Europe", "ui|UA + EU", "ui|Europe", "ui|To Europe", "ui|pcs — minimum pack size", "ui|pcs minimum pack", "ui|orders completed"] };
 export function deSync(stored, Z, enMeta) {
   const S = stored && typeof stored === 'object' ? stored : {}, cur = (S.de && typeof S.de === 'object') ? S.de : {};
   const F = deFrags(Z, enMeta), out = {}; let ch = !S.de;
+  const fix = (S.fv || 0) < DE_FIX.v ? new Set(DE_FIX.keys) : null; if (fix) ch = true;
   for (const k in F) {
-    const c = cur[k];
-    if (!Array.isArray(c)) { out[k] = F[k]; ch = true; continue; }
-    const de = c[1] || F[k][1] || '';
-    if (c[0] !== F[k][0] || de !== (c[1] || '')) ch = true;
-    out[k] = [F[k][0], de];
+    const c = cur[k], d = F[k][1] || '';
+    if (!Array.isArray(c)) { out[k] = d ? [F[k][0], d, hk(d)] : F[k]; ch = true; continue; }
+    let de = c[1] || d, h = c[2];
+    if (d && de !== d && ((fix && fix.has(k)) || (h && hk(c[1]) === h))) de = d;
+    if (de && de === d) h = hk(d);
+    if (c[0] !== F[k][0] || de !== (c[1] || '') || h !== c[2]) ch = true;
+    out[k] = h ? [F[k][0], de, h] : [F[k][0], de];
   }
   for (const k in cur) if (!(k in F)) { if (k.startsWith('ui|') && Array.isArray(cur[k])) out[k] = cur[k]; else ch = true; }
-  return ch ? { ...S, v: 1, de: out } : null;
+  return ch ? { ...S, v: 1, fv: Math.max(S.fv || 0, DE_FIX.v), de: out } : null;
 }
 
 /* активний словник інтерфейсу (на час однієї відповіді) */
