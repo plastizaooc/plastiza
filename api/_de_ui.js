@@ -183,6 +183,8 @@ export const DE_UI = {"**Flexible terms** for every client: from a single pack t
 "Choose a number":"Nummer wählen",
 "Choose at least one item or category, or attach a file.":"Wählen Sie mindestens eine Position oder Kategorie oder fügen Sie eine Datei bei.",
 "Choose categories":"Kategorien wählen",
+"Open category selection":"Kategorieauswahl öffnen",
+"Category selection window on a phone":"Fenster zur Kategorieauswahl auf dem Smartphone",
 "Choose from device":"Vom Gerät auswählen",
 "Choose item, size and number of packs; we check stock and lead time.":"Wählen Sie Artikel, Größe und Anzahl der VE; wir prüfen Bestand und Lieferzeit.",
 "Choose products":"Produkte wählen",
