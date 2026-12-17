@@ -269,7 +269,7 @@ function sitemap(D, origin) {
 // META_CONSENT: 'nonua' — банер cookie лише поза Україною, 'all' — банер для всіх, 'none' — без банера. Код — js/track.js.
 const META_PIXEL_ID = '1454549069993594';
 const META_CONSENT = 'nonua';
-const TRACK_V = '202612151425';
+const TRACK_V = '202612172215';
 const H_HTML = { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=0, s-maxage=30, stale-while-revalidate=300' };
 const J = (s) => JSON.stringify(s).replace(/</g, '\\u003c').replace(/[\u2028\u2029]/g, (c) => '\\u' + c.charCodeAt(0).toString(16));
 
@@ -349,7 +349,7 @@ export async function GET(req) {
   let m = rtParse(norm, D, ix), status = 200;
   if (!m) { status = 404; const L = /^\/(en|de)(\/|$)/.test(norm) ? 'en' : 'uk'; m = { L, R: { p: '404' }, k: '404', de: /^\/de(\/|$)/.test(norm) }; }
   // поки німецька не запущена (DE_PUBLIC=false), /de для відвідувачів — тимчасове перенаправлення на головну
-  if ((m.L === 'de' || m.de) && !DE_PUBLIC) return new Response(null, { status: 302, headers: { location: '/', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
+  if ((m.L === 'de' || m.de) && !DE_PUBLIC && process.env.PZ_DE_PREVIEW !== '1') return new Response(null, { status: 302, headers: { location: '/', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' } });
   if (m.L === 'de' || m.de) { globalThis.PZDE = 1; try { return deResp(m, Z, D, rows, origin, status); } finally { globalThis.PZDE = 0; } }
   return page(m, Z, D, origin, status);
 }
@@ -386,5 +386,5 @@ function deHead(h) {
   return h.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g, (a, j) => { try { const o = deJson(JSON.parse(j)); const fix = (x) => { if (x && typeof x === 'object') { if (x.inLanguage === 'en') x.inLanguage = 'de'; if (Array.isArray(x.availableLanguage)) x.availableLanguage = ['uk', 'en', 'de']; for (const k in x) fix(x[k]); } }; fix(o); return '<script type="application/ld+json">' + JSON.stringify(o).replace(/</g, '\\u003c') + '</script>'; } catch (_) { return a; } });
 }
 /* сценарій перекладу інтерфейсу — першим у черзі завантаження */
-const DE_V = '202612171945';
+const DE_V = '202612172215';
 export const HEAD = GET;

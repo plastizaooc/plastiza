@@ -8,6 +8,7 @@ var X=window.PZDE_D||{},D=X.D||{},P=X.P||{};
 var NUM=/\d+(?:[.,]\d+)*/g,LAT=/[A-Za-z]/;
 function tr(s){if(s==null)return null;var k=String(s).trim();if(!k||!LAT.test(k))return null;var v=D[k];
  if(v==null&&/\d/.test(k)){var n=[],i=0,key=k.replace(NUM,function(m){n.push(m);return '{'+(i++)+'}'}),p=P[key];if(p!=null)v=p.replace(/\{(\d+)\}/g,function(a,j){return n[+j]!=null?n[+j]:a})}
+ if(v==null){var c=k.indexOf(': ');if(c>0&&c<40){var a=tr(k.slice(0,c)),b=tr(k.slice(c+2));if(a!=null||b!=null)v=(a!=null?a:k.slice(0,c))+': '+(b!=null?b:k.slice(c+2))}}
  if(v==null||v===k)return null;var x=String(s).indexOf(k);return String(s).slice(0,x)+v+String(s).slice(x+k.length)}
 window.pzDe=tr;
 var SKIP=/^(SCRIPT|STYLE|TEXTAREA|NOSCRIPT|TEMPLATE)$/,INL=/^(B|I|EM|STRONG|BR|SUP|SUB|SMALL|U|MARK|ABBR|TIME|WBR|S|Q|SPAN|A|CODE)$/,AT=['placeholder','aria-label','title','alt','data-ph'];

@@ -121,13 +121,13 @@
 
     function banner() {
       if (document.getElementById('pzc')) return;
-      var u = !en(), d = document.createElement('div');
+      var g = /^\/de(\/|$)/.test(location.pathname), u = !g && !en(), d = document.createElement('div');
       d.id = 'pzc'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-live', 'polite');
       d.style.cssText = 'position:fixed;left:16px;right:16px;bottom:16px;z-index:2147483000;max-width:560px;margin:0 auto;background:#111114;color:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 12px 40px rgba(0,0,0,.28);font:500 14px/1.45 Manrope,system-ui,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
       var bs = 'border:0;border-radius:999px;padding:10px 18px;font:700 14px Manrope,system-ui,sans-serif;cursor:pointer';
-      d.innerHTML = '<span style="flex:1 1 260px">' + (u ? 'Ми використовуємо cookie Meta, щоб розуміти, які оголошення приводять клієнтів. Дозволити?' : 'We use Meta cookies to understand which ads bring us customers. Allow them?') + '</span>' +
-        '<span style="display:flex;gap:8px"><button type="button" data-c="n" style="' + bs + ';background:rgba(255,255,255,.12);color:#fff">' + (u ? 'Відхилити' : 'Decline') + '</button>' +
-        '<button type="button" data-c="y" style="' + bs + ';background:#2F5BFF;color:#fff">' + (u ? 'Прийняти' : 'Accept') + '</button></span>';
+      d.innerHTML = '<span style="flex:1 1 260px">' + (g ? 'Wir verwenden Meta-Cookies, um zu verstehen, welche Anzeigen uns Kunden bringen. Erlauben?' : u ? 'Ми використовуємо cookie Meta, щоб розуміти, які оголошення приводять клієнтів. Дозволити?' : 'We use Meta cookies to understand which ads bring us customers. Allow them?') + '</span>' +
+        '<span style="display:flex;gap:8px"><button type="button" data-c="n" style="' + bs + ';background:rgba(255,255,255,.12);color:#fff">' + (g ? 'Ablehnen' : u ? 'Відхилити' : 'Decline') + '</button>' +
+        '<button type="button" data-c="y" style="' + bs + ';background:#2F5BFF;color:#fff">' + (g ? 'Akzeptieren' : u ? 'Прийняти' : 'Accept') + '</button></span>';
       d.addEventListener('click', function (e) { var b = e.target.closest('[data-c]'); if (!b) return; setChoice(b.getAttribute('data-c')); d.remove(); if (b.getAttribute('data-c') === 'y') load(); });
       (document.body || document.documentElement).appendChild(d);
     }

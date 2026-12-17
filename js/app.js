@@ -430,7 +430,7 @@ secSeo=(k='home')=>{const d=SEOX[k][lang];return `<section class="seo2" id="seo"
 about=()=>{const D=[[CATS[0][lang],'catalog','rebar',1,bx('doD')[0]],[CATS[1][lang],'catalog','form',6,bx('doD')[1]],[SRV[0][lang],'soon','0',3,bx('doD')[2]],[SRV[1][lang],'soon','1',9,bx('doD')[3]]];
 const nums=[[2900,'+','s1'],[12,'','s2'],[200000,'+','s3']];
 return `<div class="wrap x"><div class="x-top"><p class="x-st">${x('aboutSt')}</p></div></div>`+
-bd('w',stmtH(x('aboutP').join(' '),bx('introLab'),`<dl class="st6-k">${nums.map(n=>`<div><dt class="num"><span class="cnt" data-n="${n[0]}" data-s="${n[1]}">${fmtN(n[0])}${n[1]}</span></dt><dd>${t(n[2])}</dd></div>`).join('')}</dl>`))+
+bd('w',stmtH(x('aboutP').map(s=>{const v=window.PZDE&&window.pzDe?window.pzDe(s):null;return v==null?s:v}).join(' '),bx('introLab'),`<dl class="st6-k">${nums.map(n=>`<div><dt class="num"><span class="cnt" data-n="${n[0]}" data-s="${n[1]}">${fmtN(n[0])}${n[1]}</span></dt><dd>${t(n[2])}</dd></div>`).join('')}</dl>`))+
 bd('',`<section><div class="hs2-h"><div>${secLab(bx('doLab'))}<h2 class="x-h" style="margin:0">${bx('doH')}</h2></div></div><div class="isl do2">${D.map(d=>`<button class="do2-i" data-go="${d[1]}" data-a="${d[2]}"><span class="do2-c"><img src="${IMGS[d[3]]}" alt="" loading="lazy"></span><span class="do2-b"><span class="do2-h">${d[0]}<i>↗</i></span><span class="do2-d">${d[4]}</span></span></button>`).join('')}</div></section>`)+
 bd('w',secAdv())+bd('',xSteps().replace('class="x-s"','class=""'))+bd('w',secFaq())+bd('',leadForm('about'))+bd('w',secSeo('about'))};
 
@@ -451,6 +451,7 @@ prH:'Full-cycle plastic parts manufacturing',prL:'Rebar spacers, formwork parts 
 mvLab:'Who we are',mvH:'Mission, history and values',mv:[['Mission','To supply construction and manufacturers with reliable Ukrainian-made plastic parts — precise, on time and fairly priced.'],['History','In 12 years we grew from a spacer maker into a full-cycle plant with in-house mold making.'],['Values','Quality at every stage, responsibility for lead times and long-term partnership.']],
 tpaLab:'Equipment',tpaH:'Injection molding machines',tpaP:'We mold on injection molding machines that ensure precise geometry and consistent quality.',tpa:[['Machines','—','to be confirmed'],['Clamping force','—','to be confirmed'],['Shot volume','—','to be confirmed'],['Materials','PE, PVC','and other plastics']],
 hiLab:'History',hiH:'Our journey',hi:[['2014','Company founded in Lviv'],['2017','Own rebar spacer line launched'],['2020','In-house mold making'],['2023','Kyiv office opened'],['2025','200,000+ orders completed'],['2026','New website and online catalog']]}};
+if(window.PZDE&&window.pzDe){const z=s=>{const v=window.pzDe(s);return v==null?s:v},dp=o=>{for(const k in o){const v=o[k];if(typeof v==='string')o[k]=z(v);else if(v&&typeof v==='object')dp(v)}};dp(V4.en)}
 const v4=k=>V4[lang][k];
 for(const L of ['uk','en']){T[L].about=L==='uk'?'Виробництво':'Production';T[L].fprod=L==='uk'?'Продукція':'Products'}
 CNT.uk.seoMore='Читати більше';CNT.en.seoMore='Read more';
@@ -556,7 +557,7 @@ return h+bd('w pr-rel',relRow(p,vi))+supplyBand()+bd('w',secFaq())+bd('',leadFor
 /* ---------- «Виробництво» page ---------- */
 about=()=>{const nums=[[2900,'+','s1'],[12,'','s2'],[200000,'+','s3']];
 return `<h1 class="sr">${v4('prH')}</h1>${prIntro()}`+
-bd('w',stmtH(x('aboutP').join(' '),bx('introLab'),`<dl class="st6-k">${nums.map(n=>`<div><dt class="num"><span class="cnt" data-n="${n[0]}" data-s="${n[1]}">${fmtN(n[0])}${n[1]}</span></dt><dd>${t(n[2])}</dd></div>`).join('')}</dl>`))+
+bd('w',stmtH(x('aboutP').map(s=>{const v=window.PZDE&&window.pzDe?window.pzDe(s):null;return v==null?s:v}).join(' '),bx('introLab'),`<dl class="st6-k">${nums.map(n=>`<div><dt class="num"><span class="cnt" data-n="${n[0]}" data-s="${n[1]}">${fmtN(n[0])}${n[1]}</span></dt><dd>${t(n[2])}</dd></div>`).join('')}</dl>`))+
 bd('',`<section><div class="hs2-h"><div>${secLab(v4('mvLab'))}<h2 class="x-h" style="margin:0">${v4('mvH')}</h2></div></div><div class="mv3 mv3n">${v4('mv').map((m,i)=>`<div class="mv3-i"><h3>${m[0]}</h3><p>${m[1]}</p></div>`).join('')}</div></section>`)+
 bd('w',secCap())+
 bd('',`<section><div class="hs2-h"><div>${secLab(v4('hiLab'))}<h2 class="x-h" style="margin:0">${v4('hiH')}</h2></div></div><ol class="isl hi3">${v4('hi').map(h=>`<li class="hi3-i"><span class="hi3-y num">${h[0]}</span><p>${h[1]}</p></li>`).join('')}</ol></section>`)+
