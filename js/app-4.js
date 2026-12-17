@@ -216,7 +216,7 @@ function __pzTail(done){var v=document.getElementById('view');
   const jump=`<div class="cq-jp" ${all?'':'hidden'}><button type="button" data-cq-j="cq-o-rebar">${x.own}</button>${KM.map((g,k)=>`<button type="button" data-cq-j="cq-g${k}">${gn(g)}</button>`).join('')}</div>`;
   return `<div class="rq-pk-h"><button type="button" class="rq-back" data-rq-back>← ${T.back}</button><b>${cons?x.pickC:T.pick}</b><p>${cons?x.pickhC:T.pickh}</p>
 <div class="cq-sw" role="radiogroup" aria-label="${x.fix} / ${x.all}"><button type="button" role="radio" data-cq-m="fix" aria-checked="${!all}">${x.fix}</button><button type="button" role="radio" data-cq-m="all" aria-checked="${all}">${x.all}</button></div>${jump}</div>
-<div class="rq-pk-l"><section class="cq-own">${own}</section><section class="cq-cats" ${all?'':'hidden'}><div class="cq-ch"><b>${x.catsH}</b><p class="km-n"><i aria-hidden="true">i</i><span>${x.catsN}</span></p></div>${cats}</section></div>
+<div class="rq-pk-l"><div class="cq-own">${own}</div><div class="cq-cats" ${all?'':'hidden'}><div class="cq-ch"><b>${x.catsH}</b><p class="km-n"><i aria-hidden="true">i</i><span>${x.catsN}</span></p></div>${cats}</div></div>
 <div class="rq-pk-f"><span class="rq-cnt"></span><button type="button" class="btn" data-rq-apply>${cons?x.next:T.apply}</button></div>`};
 
  rqCount=function(){const d=document.getElementById('rqd');if(!d)return;const a=d.querySelectorAll('.rq-pick .cq-own input[type=checkbox]:checked').length,b=d.querySelectorAll('.rq-pick .cq-in:checked').length,c=d.querySelector('.rq-cnt');if(c)c.textContent=X().sel(a,b)};
