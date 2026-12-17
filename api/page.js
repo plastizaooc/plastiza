@@ -204,7 +204,7 @@ function pageLd(m, L, D, origin, here) {
     const [id, vi] = k.slice(1).split('-').map(Number), p = (D.prods || []).find((x) => x.id == id);
     if (p && p.v[vi]) {
       const v = p.v[vi], sz = Array.isArray(v[0]) ? v[0][i] : v[0], nm = (p.n[L] || p.n.uk) + ' ' + sz, pr = Number(String(v[1]).replace(',', '.'));
-      const kw = rtProdKw(p.id, L), ld = { '@context': 'https://schema.org', '@type': 'Product', name: nm, description: (kw ? kw.charAt(0).toUpperCase() + kw.slice(1) + '. ' : '') + strip((p.d && (p.d[L] || p.d.uk)) || ''), category: kw || undefined, sku: 'PZ-' + p.id + '-' + vi, brand: { '@type': 'Brand', name: 'PLASTIZA' }, manufacturer: org, url: here,
+      const kw = rtProdKw(p.id, L), ld = { '@context': 'https://schema.org', '@type': 'Product', name: nm, description: (kw ? kw.charAt(0).toUpperCase() + kw.slice(1) + '. ' : '') + strip((p.d && (p.d[L] || p.d.uk)) || ''), image: [origin + prodImg(p.id, vi)], sku: 'PZ-' + p.id + '-' + vi, brand: { '@type': 'Brand', name: 'PLASTIZA' }, manufacturer: org, url: here,
         additionalProperty: (p.sp || []).map((s) => ({ '@type': 'PropertyValue', name: s[u ? 0 : 1], value: s[u ? 2 : 3] })) };
       if (pr > 0) ld.offers = { '@type': 'Offer', price: String(pr), priceCurrency: 'UAH', availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition', url: here, seller: org };
       out.push(ld);
@@ -213,6 +213,12 @@ function pageLd(m, L, D, origin, here) {
     }
   }
   return out.map((o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`).join('\n');
+}
+
+// Фото товару для структурованих даних Google: той самий файл, що й на сторінці товару (js/app.js IMGV).
+function prodImg(id, vi) {
+  const b = { 1: ['nastyl', 5], 2: ['stiyka', 4], 3: ['zirochka', 7], 4: ['zashchipka', 1], 5: ['zasuvka', 1], 6: ['konus', 1], 7: ['korok-yalynka', 1], 8: ['korok', 1], 9: ['truba', 2] }[id] || ['nastyl', 1];
+  return '/assets/img/products/' + b[0] + '-' + (vi < b[1] ? vi + 1 : 1) + '.webp';
 }
 
 function head(m, L, D, origin) {
